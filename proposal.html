@@ -63,6 +63,12 @@ blockquote span{display:block;font-style:normal;font-size:12.5px;color:var(--mut
 .shot img{width:100%;max-height:330px;object-fit:cover;object-position:top;border:1px solid var(--border);border-radius:10px}
 .shot figcaption{font-size:13px;color:var(--muted);line-height:1.4}
 .foot a{color:var(--accent)}
+.measure{padding-bottom:52px}.measure h2{font-size:26px;line-height:1.25;margin:6px 0 16px;letter-spacing:-.01em;max-width:1000px}
+.ns{border:1px solid var(--border);border-left:6px solid var(--accent);border-radius:0 12px 12px 0;background:var(--accent-bg);padding:14px 20px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 24px;margin:0 0 16px}
+.ns .nk{grid-column:1/-1;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.ns .nm{font-size:21px;font-weight:700}
+.ns .nv{display:flex;align-items:center;gap:14px}.ns .nv span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}.ns .nv b{font-size:19px}.ns .nv b.g{color:var(--green)}.ns .ar{font-size:22px;color:var(--muted)}
+.tbl.met td.ty{width:140px}.tbl.met td:nth-child(2){font-weight:500;color:var(--text);font-size:14px;white-space:normal}.tbl.met td.tg{width:220px;font-weight:700}
 @media (max-width:900px){.page{aspect-ratio:auto;padding:32px 24px 56px}.title h1{font-size:48px}.title .what{font-size:22px}.does,.cols{grid-template-columns:1fr}.rows div{grid-template-columns:1fr}.by{position:static;margin-top:24px}}
 @media print{@page{size:1200px 675px;margin:0}body{background:none;padding:0}.page{margin:0;border-radius:0;box-shadow:none;break-after:page;width:1200px;height:675px}}
 </style></head><body>
@@ -128,6 +134,19 @@ blockquote span{display:block;font-style:normal;font-size:12.5px;color:var(--mut
   <div class="shots"><figure class="shot"><div class="qh" style="--c:var(--red)"><span>1 · Cause</span>What caused this?</div><img src="assets/proposal/cause.png" alt="Prototype: What caused this?"><figcaption>Failures cluster in one supplier batch (4 of 8 parts). Software config shows no pattern.</figcaption></figure><figure class="shot"><div class="qh" style="--c:var(--orange)"><span>2 · Risk</span>What else is at risk?</div><img src="assets/proposal/risk.png" alt="Prototype: What else is at risk?"><figcaption>Every motor from that batch, grouped by aircraft and colored by risk. Click to inspect or hold.</figcaption></figure><figure class="shot"><div class="qh" style="--c:var(--green)"><span>3 · Proof</span>Is it really fixed?</div><img src="assets/proposal/proof.png" alt="Prototype: Is it really fixed?"><figcaption>This failure was closed 3 times and came back each time. Now it can't close without proof of a permanent solution.</figcaption></figure></div>
   <div class="foot">All data is synthetic. Try it: <a href="4_containment_prototype/containment_app.html">containment_app.html</a></div>
   <div class="pn">5</div>
+</section>
+
+<section class="page measure" aria-label="Page 6: measuring success">
+  <div class="eyebrow">Measuring success</div>
+  <h2>Success means faster decisions and fewer failures that come back, without slowing the line.</h2>
+  <div class="ns">
+    <div class="nk">North-star metric</div>
+    <div class="nm">Time from a failure report to a containment decision</div>
+    <div class="nv"><div><span>Today</span><b>Hours to days</b></div><div class="ar">→</div><div><span>Target</span><b class="g">Same working day</b></div></div>
+  </div>
+  <table class="tbl big met"><thead><tr><th>Type</th><th>Metric</th><th>Target</th></tr></thead><tbody><tr><td class="ty"><span class="stp" style="--c:var(--green)">Outcome</span></td><td>Failures that come back within 90 days of closing</td><td class="tg">Down 50%</td></tr><tr><td class="ty"><span class="stp" style="--c:var(--green)">Outcome</span></td><td>Reports closed with full proof, no override</td><td class="tg">Over 80%</td></tr><tr><td class="ty"><span class="stp" style="--c:var(--orange)">Guardrail</span></td><td>Held units that turn out to have nothing wrong</td><td class="tg">Under 30%</td></tr><tr><td class="ty"><span class="stp" style="--c:var(--orange)">Guardrail</span></td><td>Total time to close a report</td><td class="tg">Up no more than 20%</td></tr></tbody></table>
+  <div class="foot">Every action in the prototype already logs the events needed to measure these.</div>
+  <div class="pn">6</div>
 </section>
 
 </body></html>
