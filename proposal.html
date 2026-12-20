@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Containment: product proposal</title>
+<style>
+:root{--red:#d92d20;--orange:#f08c00;--green:#12a05c;--gray:#c4c4bf;color-scheme:light;--bg:#e9e9e6;--page:#fff;--surface-2:#f7f7f5;--text:#191919;--muted:#626262;--border:#e4e4e1;--accent:#1f6fd1;--accent-bg:#eaf2fd;--crit-bg:#fdf1f0}
+@media (prefers-color-scheme:dark){:root{--red:#f97066;--orange:#f5a35c;--green:#4ed39a;--gray:#5c5c5c;color-scheme:dark;--bg:#0c0c0c;--page:#1c1c1c;--surface-2:#242424;--text:#efefef;--muted:#a3a3a3;--border:#333;--accent:#4d9af0;--accent-bg:#16273d;--crit-bg:#3b1715}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:32px 16px}
+.page{width:min(1200px,100%);aspect-ratio:16/9;margin:0 auto 32px;background:var(--page);border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.08);padding:56px 64px;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.pn{position:absolute;bottom:22px;right:32px;font-size:12px;color:var(--muted)}
+.foot{position:absolute;bottom:20px;left:64px;font-size:12px;color:var(--muted)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+
+/* page 1 */
+.title{justify-content:center}
+.title .eyebrow{margin-bottom:18px}
+.title h1{font-size:76px;line-height:1;margin:0 0 22px;letter-spacing:-.025em}
+.title .what{font-size:30px;line-height:1.3;max-width:900px;margin:0 0 34px;font-weight:500}
+.title .what b{color:var(--accent);font-weight:700}
+.does{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px}
+.does>div{border-top:4px solid var(--c);padding-top:12px}
+.does .k{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.does .v{font-size:19px;font-weight:600;margin-top:4px;line-height:1.3}
+.by{position:absolute;bottom:56px;left:64px;font-size:15px;color:var(--muted)}
+
+/* page 2 */
+.problem{padding-bottom:60px}.problem h2{font-size:28px;line-height:1.25;margin:8px 0 20px;max-width:1000px;letter-spacing:-.01em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;min-height:0}
+.col{border:1px solid var(--border);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;background:var(--surface-2)}
+.col .h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.col h3{font-size:19px;margin:0;line-height:1.25}
+.stat{white-space:nowrap;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.dots{display:inline-flex;gap:3px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.col .sub{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.rows{display:grid;gap:5px;font-size:13.5px;line-height:1.35}
+.rows div{display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline;padding:5px 10px;background:var(--page);border-radius:8px;border-left:4px solid var(--red)}
+.rows .who{color:var(--muted);font-size:13px}.rows .t{font-weight:600}
+blockquote{margin:auto 0 0;padding:10px 0 0;font-size:14.5px;line-height:1.45;font-style:italic}
+blockquote span{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:4px}
+
+@media (max-width:900px){.page{aspect-ratio:auto;padding:32px 24px 56px}.title h1{font-size:48px}.title .what{font-size:22px}.does,.cols{grid-template-columns:1fr}.rows div{grid-template-columns:1fr}.by{position:static;margin-top:24px}}
+@media print{@page{size:1200px 675px;margin:0}body{background:none;padding:0}.page{margin:0;border-radius:0;box-shadow:none;break-after:page;width:1200px;height:675px}}
+</style></head><body>
+
+<section class="page title" aria-label="Page 1: title">
+  <div class="eyebrow">Product proposal</div>
+  <h1>Containment</h1>
+  <p class="what">A feature for manufacturing software that, when a part fails, <b>finds every other unit at risk</b> and <b>won't let the problem close until the fix is proven</b>.</p>
+  <div class="does">
+    <div style="--c:var(--red)"><div class="k">1 · Cause</div><div class="v">Shows whether a supplier batch or a software config is behind the failure</div></div>
+    <div style="--c:var(--orange)"><div class="k">2 · Risk</div><div class="v">Lists every unit that shares the cause, where it is, and why it was flagged</div></div>
+    <div style="--c:var(--green)"><div class="k">3 · Proof</div><div class="v">Closes the report only once the fix is done and re-tested</div></div>
+  </div>
+  <div class="by">Christiane Lesesne · Stanford CS + Economics · December 2026</div>
+  <div class="pn">1</div>
+</section>
+
+<section class="page problem" aria-label="Page 2: the problem">
+  <div class="eyebrow">The problem</div>
+  <h2>When a part fails, finding what else is at risk takes a shift to several days, and the fix often doesn't stick.</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="h"><h3>Finding what else is at risk is slow</h3><span class="stat"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span>5 of 5</span></div>
+      <div class="sub">How long each person said it took to scope their last failure</div>
+      <div class="rows">
+        <div><span class="who">Quality engineer, aerospace</span><span class="t">About 2 days</span></div>
+        <div><span class="who">Test engineer, drone startup</span><span class="t">Most of a day</span></div>
+        <div><span class="who">Mfg. engineer, EV batteries</span><span class="t">Most of a shift</span></div>
+        <div><span class="who">Operations lead, satellites</span><span class="t">Several days</span></div>
+        <div><span class="who">Production lead, electronics</span><span class="t">A couple of days</span></div>
+      </div>
+      <blockquote>"The difficult part wasn't identifying the failed actuator. It was finding everything connected to it."<span>Quality engineer, aerospace</span></blockquote>
+    </div>
+    <div class="col">
+      <div class="h"><h3>"Closed" problems come back</h3><span class="stat"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span>5 of 5</span></div>
+      <div class="sub">Why the fix didn't hold, in each person's last example</div>
+      <div class="rows">
+        <div><span class="who">Quality engineer, aerospace</span><span class="t">Marked complete; the process never changed</span></div>
+        <div><span class="who">Test engineer, drone startup</span><span class="t">Unit fixed; assembly instructions not updated</span></div>
+        <div><span class="who">Mfg. engineer, EV batteries</span><span class="t">The next shift was never told</span></div>
+        <div><span class="who">Operations lead, satellites</span><span class="t">New instruction not released; old one used</span></div>
+        <div><span class="who">Production lead, electronics</span><span class="t">Nobody checked the change was made</span></div>
+      </div>
+      <blockquote>"A problem isn't closed just because someone writes down the root cause."<span>Quality engineer, aerospace</span></blockquote>
+    </div>
+  </div>
+  <div class="foot">Five interviews, 2026. Quotes paraphrased from my notes.</div>
+  <div class="pn">2</div>
+</section>
+
+</body></html>
