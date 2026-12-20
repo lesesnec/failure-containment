@@ -56,6 +56,13 @@ blockquote span{display:block;font-style:normal;font-size:12.5px;color:var(--mut
 .qs span{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .tbl.sol td:first-child{width:250px}.tbl.sol td.how{font-size:13.5px;font-weight:400;color:var(--text);white-space:normal}.tbl.sol td.st{width:220px;white-space:nowrap}
 .stp{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;border:1.5px solid var(--c);color:var(--text);margin:1px 2px 1px 0}
+.proto{padding-bottom:52px}.proto h2{font-size:26px;line-height:1.25;margin:6px 0 16px;letter-spacing:-.01em}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start;min-height:0}
+.shot{margin:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+.qh{border-left:5px solid var(--c);padding:2px 0 2px 10px;font-size:17px;font-weight:700}.qh span{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.shot img{width:100%;max-height:330px;object-fit:cover;object-position:top;border:1px solid var(--border);border-radius:10px}
+.shot figcaption{font-size:13px;color:var(--muted);line-height:1.4}
+.foot a{color:var(--accent)}
 @media (max-width:900px){.page{aspect-ratio:auto;padding:32px 24px 56px}.title h1{font-size:48px}.title .what{font-size:22px}.does,.cols{grid-template-columns:1fr}.rows div{grid-template-columns:1fr}.by{position:static;margin-top:24px}}
 @media print{@page{size:1200px 675px;margin:0}body{background:none;padding:0}.page{margin:0;border-radius:0;box-shadow:none;break-after:page;width:1200px;height:675px}}
 </style></head><body>
@@ -113,6 +120,14 @@ blockquote span{display:block;font-style:normal;font-size:12.5px;color:var(--mut
   </div>
   <table class="tbl big sol"><thead><tr><th>Need from interviews</th><th>How Containment meets it</th><th>Step</th></tr></thead><tbody><tr><td><b>Prove the fix actually happened</b></td><td class="how">The report can't close until the failed part is dealt with, the fix has an owner and proof, and it passed 2 re-tests. Closing early needs a logged reason.</td><td class="st"><span class="stp" style="--c:var(--green)">3 · Proof</span></td></tr><tr><td><b>Show why each unit is flagged</b></td><td class="how">Every at-risk unit lists its reason: shared batch, where it is installed, and flights since the failure. A person makes the call.</td><td class="st"><span class="stp" style="--c:var(--orange)">2 · Risk</span></td></tr><tr><td><b>Look beyond the supplier batch</b></td><td class="how">Compares failure rates by supplier batch and by software config, and scopes to whichever explains the failures.</td><td class="st"><span class="stp" style="--c:var(--red)">1 · Cause</span></td></tr><tr><td><b>Remember past failures</b></td><td class="how">Shows every past report with the same failure, and whether each fix held or came back.</td><td class="st"><span class="stp" style="--c:var(--red)">1 · Cause</span> <span class="stp" style="--c:var(--green)">3 · Proof</span></td></tr><tr><td><b>Add no admin or new alerts</b></td><td class="how">Built only from records the system already has, and lives on the failure report instead of a new alert list.</td><td class="st"><span class="stp" style="--c:var(--red)">1 · Cause</span> <span class="stp" style="--c:var(--orange)">2 · Risk</span> <span class="stp" style="--c:var(--green)">3 · Proof</span></td></tr></tbody></table>
   <div class="pn">4</div>
+</section>
+
+<section class="page proto" aria-label="Page 5: the prototype">
+  <div class="eyebrow">The prototype</div>
+  <h2>A working prototype, built on sample drone build data.</h2>
+  <div class="shots"><figure class="shot"><div class="qh" style="--c:var(--red)"><span>1 · Cause</span>What caused this?</div><img src="assets/proposal/cause.png" alt="Prototype: What caused this?"><figcaption>Failures cluster in one supplier batch (4 of 8 parts). Software config shows no pattern.</figcaption></figure><figure class="shot"><div class="qh" style="--c:var(--orange)"><span>2 · Risk</span>What else is at risk?</div><img src="assets/proposal/risk.png" alt="Prototype: What else is at risk?"><figcaption>Every motor from that batch, grouped by aircraft and colored by risk. Click to inspect or hold.</figcaption></figure><figure class="shot"><div class="qh" style="--c:var(--green)"><span>3 · Proof</span>Is it really fixed?</div><img src="assets/proposal/proof.png" alt="Prototype: Is it really fixed?"><figcaption>This failure was closed 3 times and came back each time. Now it can't close without proof.</figcaption></figure></div>
+  <div class="foot">All data is synthetic. Try it: <a href="4_containment_prototype/containment_app.html">containment_app.html</a></div>
+  <div class="pn">5</div>
 </section>
 
 </body></html>
