@@ -123,6 +123,15 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;color:var(--mut
 .prog .segs i{background:var(--orange);opacity:.35}.prog .segs i.ok{background:var(--green);opacity:1}
 .checks .mk{border-color:var(--orange);color:var(--warn)}.checks li.ok .mk{background:var(--green);border-color:var(--green)}
 .bar i{background:var(--green)}
+/* past report drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--surface);border-left:1px solid var(--border);z-index:21;overflow-y:auto;padding:20px 22px;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.drawer .dk{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.drawer h2{font-size:21px;margin:2px 0 6px;line-height:1.25}
+.drawer dl{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;margin:14px 0;font-size:14px}.drawer dt{color:var(--muted)}.drawer dd{margin:0;font-weight:500}
+.drawer .x{position:absolute;top:14px;right:14px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+.peekbtn{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600;font-size:13px;text-align:left;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 35%,transparent);text-underline-offset:3px}
+.tl .track.click{cursor:pointer}.tl .track.click:hover .seg{filter:brightness(1.1);outline:2px solid var(--accent);outline-offset:1px}
 </style></head><body>
 <header class="topbar">
   <div class="brand">Containment<span>From a failed part to a verified fix</span></div>
@@ -309,7 +318,7 @@ function suggestion(n, c) {
 
 // ---------- rendering ----------
 let scope = {kind: "lot"}, step = 1, showIntro = !localStorage.getItem(KEY + "-intro");
-let tableOpen = false;
+let tableOpen = false, relOpen = true, peek = null;
 let current = "NCR-006", selected = new Set(), viewed = new Set(), overriding = false, noActionOpen = false, toast = "";
 if (!NCR[current]) current = DATA.ncrs[0].ncr_id;
 const fmtDate = d => d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-US", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}) : "";
@@ -383,11 +392,12 @@ function timeline(n) {
     const gap = back.length ? Math.round((Date.parse(back[0].opened) - Date.parse(cl)) / 864e5) : null;
     const cls = !cl ? "open" : back.length ? "back" : "held";
     const note = !cl ? `<span class="note open">Still open</span>` : back.length ? `<span class="note bad">▲ Came back ${gap} days later</span>` : `<span class="note ok">✓ Fix held</span>`;
-    return `<div class="r ${x.ncr_id === n.ncr_id ? "me" : ""}"><button data-ncr="${esc(x.ncr_id)}">${esc(x.ncr_id)}</button>
-      <div class="track" title="${esc(`${x.ncr_id}: opened ${fmtDate(x.opened)}${cl ? `, closed ${fmtDate(cl)}` : ", still open"}`)}"><span class="seg ${cls}" style="left:${X(x.opened).toFixed(1)}%;width:${Math.max(0, X(end) - X(x.opened)).toFixed(1)}%"></span></div>${note}</div>`;
+    const me = x.ncr_id === n.ncr_id;
+    return `<div class="r ${me ? "me" : ""}">${me ? `<b>${esc(x.ncr_id)}</b>` : `<button class="peekbtn" data-peek="${esc(x.ncr_id)}">${esc(x.ncr_id)}</button>`}
+      <div class="track ${me ? "" : "click"}" ${me ? "" : `data-peek="${esc(x.ncr_id)}" role="button" tabindex="0"`} title="${esc(`${x.ncr_id}: opened ${fmtDate(x.opened)}${cl ? `, closed ${fmtDate(cl)}` : ", still open"}`)}"><span class="seg ${cls}" style="left:${X(x.opened).toFixed(1)}%;width:${Math.max(0, X(end) - X(x.opened)).toFixed(1)}%"></span></div>${note}</div>`;
   }).join("");
   return `<div class="hero tl" role="img" aria-label="Timeline of past reports with this symptom"><h4>Past fixes for “${esc(n.failure_mode)}”</h4>
-    <div class="cap">Each bar runs from when a report was opened to when it was closed.</div>
+    <div class="cap">Each bar runs from when a report was opened to when it was closed. Click a past report to see what happened.</div>
     ${rows}<div class="axis"><span></span><div><span>${esc(fmtDate(dates[0]))}</span><span>${esc(fmtDate(dates[dates.length - 1]))}</span></div><span></span></div>
     <div class="counts" style="margin:10px 0 0">${sw("red", "Closed, then came back")}${sw("green", "Closed, fix held")}${sw("orange", "Still open")}</div></div>`;
 }
@@ -453,7 +463,7 @@ function step1(n) {
       <div class="fact"><div class="k">Where it is now</div><div class="v">${where ? esc(where) : "Removed"}</div><div class="sub">${where ? "still installed" : "not installed"}</div></div>
       <div class="fact"><div class="k">Found in</div><div class="v">${t ? esc(t.test_id) : "n/a"}</div><div class="sub">${t ? `${esc(t.stage)} test · ${esc(fmtDate(t.test_date))}` : ""}</div></div>
     </div></details>
-    ${sb.length ? `<details class="more"><summary>Related past reports (${sb.length})</summary><div class="history">${sb.map(x => `<div><button data-ncr="${esc(x.n.ncr_id)}">${esc(x.n.ncr_id)}</button> · ${esc(fmtDate(x.n.opened))} · ${esc(x.n.failure_mode)} on ${esc(x.n.serial)}
+    ${sb.length ? `<details class="more" id="reldet" ${relOpen ? "open" : ""}><summary>Related past reports (${sb.length}) · click one to see what happened</summary><div class="history">${sb.map(x => `<div><button class="peekbtn" data-peek="${esc(x.n.ncr_id)}">${esc(x.n.ncr_id)}</button> · ${esc(fmtDate(x.n.opened))} · ${esc(x.n.failure_mode)} on ${esc(x.n.serial)}
       ${x.recurred ? ' <span class="pill warn">▲ Fix did not hold</span>' : ""}<div class="sub">${esc(x.why)}${x.n.root_cause ? ` · Root cause: ${esc(x.n.root_cause)}` : ""}</div></div>`).join("")}</div></details>` : ""}`;
 }
 
@@ -554,13 +564,42 @@ function renderMain() {
     <div class="foot">${prev}${next}</div></section>`;
 }
 
+// Summary of a past report in a side drawer, so you can check history without losing your place.
+function renderPeek() {
+  let el = $("peek");
+  if (!peek) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "peek"; document.body.appendChild(el); }
+  const x = NCR[peek], s = SER[x.serial], p = PART[s.part_number], t = TEST[x.test_id], back = recurrences(x);
+  const cl = ((S.closed[x.ncr_id] || {}).ts || x.closed || "").slice(0, 10), act = S.actions[x.ncr_id], where = whereNow(x.serial);
+  const color = !isClosed(x) ? "orange" : back.length ? "red" : "green";
+  const a1 = !isClosed(x) ? "Still open" : back.length ? "Closed, then it came back" : "Closed, and the fix held";
+  const a2 = back.length ? `It came back ${Math.round((Date.parse(back[0].opened) - Date.parse(cl)) / 864e5)} days after closing, on ${back.map(r => `${r.ncr_id} (${fmtDate(r.opened)})`).join(", then ")}.` : "";
+  el.innerHTML = `<div class="scrim" data-peekx="1"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Past report ${esc(x.ncr_id)}">
+    <button class="x" id="peekx" aria-label="Close">×</button>
+    <div class="dk">Past report ${esc(x.ncr_id)}</div><h2>${esc(x.failure_mode)}</h2>
+    <div class="ans callout cause" style="--c:${C[color]}"><div class="a1" style="font-size:16px">${esc(a1)}</div>${a2 ? `<div class="a2">${esc(a2)}</div>` : ""}</div>
+    <dl>
+      <dt>Failed part</dt><dd>${esc(x.serial)} · ${esc(p.name)}</dd>
+      <dt>Supplier batch</dt><dd>${s.lot_id ? esc(s.lot_id) : "Built in house"}</dd>
+      <dt>Found in</dt><dd>${t ? `${esc(t.stage)} test on ${esc(t.serial)}` : "n/a"}</dd>
+      <dt>Opened</dt><dd>${esc(fmtDate(x.opened))}</dd>
+      <dt>Closed</dt><dd>${cl ? esc(fmtDate(cl)) : "Not yet"}</dd>
+      <dt>Root cause</dt><dd>${x.root_cause ? esc(x.root_cause) : "Not recorded"}</dd>
+      <dt>Decision</dt><dd>${disposition(x) ? esc(DISP[disposition(x)] || disposition(x)) : "Not recorded"}</dd>
+      <dt>Part now</dt><dd>${where ? `Still installed in ${esc(where)}${unexecuted(x) ? ' <span class="pill warn">▲ should have been removed</span>' : ""}` : "Removed"}</dd>
+      <dt>Proof of fix</dt><dd>${act ? `${esc(act.owner)}: ${esc(act.evidence)}` : isClosed(x) ? "None recorded" : "Not yet"}</dd>
+    </dl>
+    <div class="row"><button class="b primary" data-ncr="${esc(x.ncr_id)}">Open the full report</button><button class="b" id="peekx2">Back</button></div></aside>`;
+  el.querySelector(".x").focus();
+}
+
 function renderLog() {
   $("logsum").textContent = `Analytics events (${S.events.length})`;
   $("log").innerHTML = S.events.length ? `<table><thead><tr><th>Time (UTC)</th><th>Report</th><th>Event</th><th>Detail</th></tr></thead><tbody>${
     S.events.slice().reverse().map(e => `<tr><td>${esc(e.ts)}</td><td>${esc(e.ncr_id)}</td><td>${esc(e.event)}</td><td>${esc(e.detail)}</td></tr>`).join("")}</tbody></table>` : '<p class="sub" style="padding:10px">No events yet.</p>';
 }
 
-function render() { renderList(); renderMain(); renderLog(); }
+function render() { renderList(); renderMain(); renderLog(); renderPeek(); }
 
 // ---------- actions ----------
 function addTasks(serials, kind) {
@@ -580,8 +619,12 @@ function closeNcr(reason) {
 }
 
 document.addEventListener("click", e => {
+  const pk = e.target.closest("[data-peek]");
+  if (pk) { peek = pk.dataset.peek; log("past_report_viewed", current, peek); render(); return; }
+  if (e.target.closest("[data-peekx]")) { peek = null; render(); return; }
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.ncr) { current = b.dataset.ncr; step = 1; scope = defaultScope(NCR[current]); selected.clear(); overriding = noActionOpen = false; toast = ""; log("ncr_viewed", current); render(); window.scrollTo(0, 0); return; }
+  if (b.id === "peekx" || b.id === "peekx2") { peek = null; render(); return; }
+  if (b.dataset.ncr) { peek = null; current = b.dataset.ncr; step = 1; scope = defaultScope(NCR[current]); selected.clear(); overriding = noActionOpen = false; toast = ""; log("ncr_viewed", current); render(); window.scrollTo(0, 0); return; }
   if (b.dataset.pick) { const s = b.dataset.pick; selected.has(s) ? selected.delete(s) : selected.add(s); render(); return; }
   if (b.dataset.step) { step = +b.dataset.step; toast = ""; render(); return; }
   switch (b.id) {
@@ -644,8 +687,10 @@ document.addEventListener("change", e => {
   else if (e.target.id === "all") { const c = containment(NCR[current]); selected = new Set(e.target.checked ? c.rows.map(r => r.serial) : []); render(); }
   else if (e.target.classList.contains("r")) { e.target.checked ? selected.add(e.target.dataset.s) : selected.delete(e.target.dataset.s); render(); }
 });
-document.addEventListener("toggle", e => { if (e.target.id === "tabledet") tableOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.id === "tabledet") tableOpen = e.target.open; if (e.target.id === "reldet") relOpen = e.target.open; }, true);
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && peek) { peek = null; render(); return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.peek) { e.preventDefault(); e.target.click(); return; }
   if (e.key !== "Enter") return;
   if (e.target.id === "nareason") $("naok").click();
   if (e.target.id === "ovr") $("ovrok").click();

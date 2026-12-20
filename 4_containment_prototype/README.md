@@ -16,6 +16,8 @@ The page is built so a first-time user doesn't need this README. Each failure re
 2. **What else is at risk?** The answer says how many units need action now. A map links the failed part to every unit that shares its cause, grouped by where each one is now and colored by risk. Click units to select them and act, or apply the recommendation in one click. The full table, with the reason each unit was flagged, is one click away.
 3. **Is it really fixed?** The answer says how many of the three closing checks are done. A timeline of past reports with the same symptom shows which fixes held (green) and which came back (red), then a checklist leads to closing.
 
+Click any past report, in the timeline or in the related reports list, to open a summary in a side panel: what failed, the root cause, the decision, whether the bad part was actually removed, any proof of the fix, and whether the failure came back. "Open the full report" jumps to it; Esc or Back returns you to where you were.
+
 Everything is computed from the build traceability data (parts, lots, serials, install history, tests, NCRs). Nothing is hard-coded per report. The design follows five [discovery conversations](../2_product/interview_notes.md): show the evidence, add no admin, and don't call a problem closed until the fix is verified.
 
 ## What it does
