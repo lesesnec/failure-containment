@@ -8,19 +8,27 @@ python build_prototype.py --data path/to/csvs  # your own records
 python -m pytest tests
 ```
 
+## How it's laid out
+
+The page is built so a first-time user doesn't need this README. A short intro offers a worked example (an overheating motor). Failure reports are listed on the left, with tags for ones that "came back" or still have a bad part installed. Each report walks through three steps, and the page always shows the next one:
+
+1. **What happened.** The failure, the part and the likely cause in plain language ("Supplier batch L-MTR-2411: all 4 failures of this kind are on parts from this batch").
+2. **What else is at risk.** One sentence that sums up the exposure, a recommended action you can apply in one click, and a table of at-risk units sorted by risk, each with a reason.
+3. **Close with proof.** A checklist with a progress bar. The report can't be closed until every item is done, or until you give a reason for closing early.
+
+Everything is computed from the build traceability data (parts, lots, serials, install history, tests, NCRs). Nothing is hard-coded per report. The design follows five [discovery conversations](../2_product/interview_notes.md): show the evidence, add no admin, and don't call a problem closed until the fix is verified.
+
 ## What it does
 
-Pick any NCR on the left. Everything on the page is computed from the build traceability data (parts, lots, serials, install history, tests, NCRs). Nothing is hard-coded per NCR. The design follows five [discovery conversations](../2_product/interview_notes.md): show the evidence, add no admin, and don't call a problem closed until the fix is verified.
+1. **Common-factor check.** For all reports with the same failure mode, it asks whether one supplier batch explains all of them, or one software config. It then picks the scope. The motor overtemp reports point at batch L-MTR-2411, so it contains by batch. The GPS glitch reports all happened on config 1.3.0 and none on 1.2.0, so it suggests holding aircraft on 1.3.0 instead of pulling GPS receivers. Containing by batch there would waste work and miss the real risk.
+2. **Ranked at-risk list with a reason for each row.** Every other unit in the batch (or aircraft on the config), where it is now, and how many flights it has flown since the report opened (counted only while installed). Units already removed and quarantined show as contained. You can switch the scope by hand.
+3. **Seen before.** Earlier reports with the same failure mode or part, their cause, and whether the fix held.
+4. **Batch comparison** with small-sample labels, and a warning if some units in a batch have no serial record.
+5. **Tasks.** Apply the recommendation, or select rows and mark them "Inspect before next use" or "Put on hold". "No action" needs a reason.
+6. **Verified closure.** Close stays disabled until three things are true: the disposition was carried out (a scrapped or returned part is no longer installed), a corrective action has an owner and evidence, and the fix passed 2 re-tests afterwards. Otherwise close early with a reason. Closed reports whose failure came back on the same part or batch are flagged: NCR-001, NCR-002 and NCR-004 all closed, and the motor overtemp came back each time.
+7. **Product events.** Every action logs the events named in the PRD (`containment_panel_viewed`, `containment_task_created`, `corrective_action_recorded`, `verification_test_recorded`, `close_blocked`, `close_override`, and so on). "Export events CSV" under *Analytics events* writes the same columns that `../3_quality_dashboard/build_usage.py` reads, so the usage funnel can run on real clicks.
 
-1. **Common-factor check.** For all NCRs with the same failure mode, it asks: does one supplier lot explain all of them, or one config version? It then picks the containment scope. The motor overtemp NCRs point at lot L-MTR-2411, so it contains by lot. The GPS glitch NCRs all happened on config 1.3.0 and none on 1.2.0, so it contains by config and suggests holding aircraft on 1.3.0 instead of pulling GPS receivers. Containing by lot there would waste work and miss the real risk.
-2. **Ranked at-risk list with "why flagged".** Every other serial in the lot (or aircraft on the config), where it is now, how many flights it has flown since the NCR opened (counted only while installed), and a plain-language reason for each row, so the decision can be defended.
-3. **Seen before.** Earlier NCRs with the same failure mode or part, their root cause, and whether the fix held.
-4. **Lot comparison** with small-sample labels, and a warning if some units in a lot have no serial record.
-5. **Tasks.** Select rows and create inspect or hold tasks, or apply the suggestion. "No action" needs a reason.
-6. **Verified closure.** Close stays disabled until three things are true: the disposition was carried out (a scrapped or returned part is no longer installed), a corrective action has an owner and evidence it was implemented, and the fix passed 2 re-tests afterwards. Otherwise close with an override and a reason. Closed NCRs whose failure came back on the same part or lot are flagged "recurred": NCR-001, NCR-002 and NCR-004 all closed, and the motor overtemp came back each time.
-7. **Product events.** Every action logs the events named in the PRD (`containment_panel_viewed`, `containment_task_created`, `corrective_action_recorded`, `verification_test_recorded`, `close_blocked`, `close_override`, and so on). "Export events CSV" writes the same columns that `../3_quality_dashboard/build_usage.py` reads, so the usage funnel can run on real clicks.
-
-State is saved in the browser's local storage. "Reset prototype" clears it.
+State is saved in the browser's local storage. "Reset" in the top bar clears it.
 
 ## Limits
 
