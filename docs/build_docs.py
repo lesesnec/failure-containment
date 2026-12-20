@@ -23,7 +23,7 @@ DOCS = [
     ("interview-notes", "2_product/interview_notes.md", "Discovery", "Research notes", "Interview notes",
      "Five conversations with people who handle hardware failures, the synthesis, and what changed in the PRD."),
     ("interview-guide", "2_product/interview_guide.md", "Discovery", "Interview guide", "Interview guide",
-     "The questions I asked, a notes template, and how I synthesized the answers."),
+     "The 14 questions I asked in each conversation."),
     ("prd", "2_product/prd.md", "Product", "Product requirements", "PRD",
      "Problem, users, requirements with acceptance criteria, success metrics, rollout and risks."),
     ("competitive-scan", "2_product/competitive_scan.md", "Product", "Market research", "Competitive scan",

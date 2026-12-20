@@ -23,7 +23,7 @@ Every document is also published as a styled page in [`docs/`](docs/index.html) 
 | [**Discovery notes**](2_product/interview_notes.md) | Five conversations, synthesis, and what changed in the PRD because of them |
 | [**PRD**](2_product/prd.md) | Problem, users, user stories, P0 to P2 requirements with acceptance criteria, metrics with guardrails, rollout, risks |
 | [**Usage funnel**](3_quality_dashboard/usage_funnel.html) | How I'd measure the launch: funnel from NCR opened to decision, adoption by customer, north-star metric before and after |
-| [**Interview guide**](2_product/interview_guide.md) | Discovery plan for quality and test engineers |
+| [**Interview guide**](2_product/interview_guide.md) | The 14 questions I asked in each conversation |
 | [**Competitive scan**](2_product/competitive_scan.md) | How Tulip, Siemens Opcenter, Arena and spreadsheets handle containment, and where the opening is |
 | [**Data model**](1_build_traceability/README.md) · [**Quality dashboard**](3_quality_dashboard/dashboard.html) | Traceability model (parts, lots, serials, as-built genealogy, tests, NCRs) in Python and SQLite; quality metrics in SQL |
 
