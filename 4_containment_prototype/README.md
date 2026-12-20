@@ -10,11 +10,11 @@ python -m pytest tests
 
 ## How it's laid out
 
-The page is built so a first-time user doesn't need this README. A short intro offers a worked example (an overheating motor). Failure reports are listed on the left, with tags for ones that "came back" or still have a bad part installed. Each report walks through three steps, and the page always shows the next one:
+The page is built so a first-time user doesn't need this README. Each failure report reads as a short story of three questions. Each question gets a plain-language answer and one color-coded picture. The colors mean the same thing everywhere: red is a problem or high risk, orange needs action, green is safe or done, and gray shows no sign of a problem.
 
-1. **What happened.** The failure, the part and the likely cause in plain language. Two bar charts show where failures of this kind cluster, by supplier batch and by software config, with the one that stands out highlighted. A timeline shows each past report with the same symptom from open to close, and flags each one that came back.
-2. **What else is at risk.** One sentence that sums up the exposure and a recommended action you can apply in one click. Risk tiles count units by risk. A map links the failed part to every unit that shares its cause, grouped by where each one is now and colored by risk. Click units to select them and act on them. The full table, with the reason each unit was flagged, is one click away.
-3. **Close with proof.** A three-part progress bar and a checklist. The report can't be closed until every check is done, or until you give a reason for closing early.
+1. **What caused this?** The answer names the likely cause ("A bad supplier batch: L-MTR-2411"). A bar chart compares failure rates by supplier batch and by software config, and the cause is the red bar.
+2. **What else is at risk?** The answer says how many units need action now. A map links the failed part to every unit that shares its cause, grouped by where each one is now and colored by risk. Click units to select them and act, or apply the recommendation in one click. The full table, with the reason each unit was flagged, is one click away.
+3. **Is it really fixed?** The answer says how many of the three closing checks are done. A timeline of past reports with the same symptom shows which fixes held (green) and which came back (red), then a checklist leads to closing.
 
 Everything is computed from the build traceability data (parts, lots, serials, install history, tests, NCRs). Nothing is hard-coded per report. The design follows five [discovery conversations](../2_product/interview_notes.md): show the evidence, add no admin, and don't call a problem closed until the fix is verified.
 
