@@ -54,4 +54,3 @@
 - Which persona felt the pain most?
 - What would change the PRD: [ ]
 
-Only record what people actually said.
