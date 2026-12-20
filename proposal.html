@@ -50,6 +50,12 @@ blockquote span{display:block;font-style:normal;font-size:12.5px;color:var(--mut
 .tbl.big td.cnt{white-space:nowrap;font-weight:700;width:170px}.tbl.big td.ids{font-weight:500;color:var(--muted);width:150px}
 .dots.sm{margin-right:8px;vertical-align:-1px}.dots.sm i{width:9px;height:9px}.dots i.off{background:var(--gray)}
 .needs blockquote{margin:auto 0 0}
+.solution{padding-bottom:52px}.solution h2{font-size:26px;line-height:1.25;margin:6px 0 16px;letter-spacing:-.01em}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 16px}
+.qs div{border-left:5px solid var(--c);background:var(--surface-2);border-radius:0 10px 10px 0;padding:8px 14px;font-size:18px;font-weight:700}
+.qs span{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tbl.sol td:first-child{width:250px}.tbl.sol td.how{font-size:13.5px;font-weight:400;color:var(--text);white-space:normal}.tbl.sol td.st{width:220px;white-space:nowrap}
+.stp{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;border:1.5px solid var(--c);color:var(--text);margin:1px 2px 1px 0}
 @media (max-width:900px){.page{aspect-ratio:auto;padding:32px 24px 56px}.title h1{font-size:48px}.title .what{font-size:22px}.does,.cols{grid-template-columns:1fr}.rows div{grid-template-columns:1fr}.by{position:static;margin-top:24px}}
 @media print{@page{size:1200px 675px;margin:0}body{background:none;padding:0}.page{margin:0;border-radius:0;box-shadow:none;break-after:page;width:1200px;height:675px}}
 </style></head><body>
@@ -95,6 +101,18 @@ blockquote span{display:block;font-style:normal;font-size:12.5px;color:var(--mut
   <blockquote>"If it creates more admin, people won't use it."<span>Interviewee 2</span></blockquote>
   <div class="foot">Five interviews, 2026. Quotes paraphrased from my notes.</div>
   <div class="pn">3</div>
+</section>
+
+<section class="page solution" aria-label="Page 4: the solution">
+  <div class="eyebrow">The solution</div>
+  <h2>Containment answers three questions on the failure report itself.</h2>
+  <div class="qs">
+    <div style="--c:var(--red)"><span>1 · Cause</span>What caused this?</div>
+    <div style="--c:var(--orange)"><span>2 · Risk</span>What else is at risk?</div>
+    <div style="--c:var(--green)"><span>3 · Proof</span>Is it really fixed?</div>
+  </div>
+  <table class="tbl big sol"><thead><tr><th>Need from interviews</th><th>How Containment meets it</th><th>Step</th></tr></thead><tbody><tr><td><b>Prove the fix actually happened</b></td><td class="how">The report can't close until the failed part is dealt with, the fix has an owner and proof, and it passed 2 re-tests. Closing early needs a logged reason.</td><td class="st"><span class="stp" style="--c:var(--green)">3 · Proof</span></td></tr><tr><td><b>Show why each unit is flagged</b></td><td class="how">Every at-risk unit lists its reason: shared batch, where it is installed, and flights since the failure. A person makes the call.</td><td class="st"><span class="stp" style="--c:var(--orange)">2 · Risk</span></td></tr><tr><td><b>Look beyond the supplier batch</b></td><td class="how">Compares failure rates by supplier batch and by software config, and scopes to whichever explains the failures.</td><td class="st"><span class="stp" style="--c:var(--red)">1 · Cause</span></td></tr><tr><td><b>Remember past failures</b></td><td class="how">Shows every past report with the same failure, and whether each fix held or came back.</td><td class="st"><span class="stp" style="--c:var(--red)">1 · Cause</span> <span class="stp" style="--c:var(--green)">3 · Proof</span></td></tr><tr><td><b>Add no admin or new alerts</b></td><td class="how">Built only from records the system already has, and lives on the failure report instead of a new alert list.</td><td class="st"><span class="stp" style="--c:var(--red)">1 · Cause</span> <span class="stp" style="--c:var(--orange)">2 · Risk</span> <span class="stp" style="--c:var(--green)">3 · Proof</span></td></tr></tbody></table>
+  <div class="pn">4</div>
 </section>
 
 </body></html>
