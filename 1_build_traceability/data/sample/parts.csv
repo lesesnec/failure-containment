@@ -1,0 +1,15 @@
+part_number,name,category,revision,make_buy,supplier
+UAS-100,VTOL SAR aircraft,system,C,make,
+AVB-200,Avionics bay assembly,avionics,B,make,
+PLD-300,Thermal + RGB payload gimbal,payload,B,make,
+FC-210,Flight controller,avionics,A,buy,Supplier A
+GPS-220,GNSS receiver,avionics,A,buy,Supplier A
+RAD-230,Telemetry radio,avionics,A,buy,Supplier C
+CMP-240,Companion computer,avionics,A,buy,Supplier D
+CAM-310,Thermal camera,payload,A,buy,Supplier E
+CAM-320,RGB camera,payload,A,buy,Supplier E
+MTR-410,Lift motor,propulsion,A,buy,Supplier B
+MTR-420,Pusher motor,propulsion,A,buy,Supplier B
+ESC-430,Speed controller,propulsion,A,buy,Supplier F
+BAT-500,Flight battery,power,A,buy,Supplier G
+AFM-600,Airframe,structure,C,make,

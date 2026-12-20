@@ -1,0 +1,12 @@
+lot_id,part_number,supplier,received_date,qty,incoming_inspection
+L-MTR-2409,MTR-410,Supplier B,2026-08-03,12,pass
+L-MTR-2411,MTR-410,Supplier B,2026-08-23,10,pass
+L-MTP-2408,MTR-420,Supplier B,2026-08-03,6,pass
+L-ESC-2407,ESC-430,Supplier F,2026-08-03,24,pass
+L-BAT-2410,BAT-500,Supplier G,2026-08-08,10,pass
+L-FC-2406,FC-210,Supplier A,2026-08-03,5,pass
+L-GPS-2406,GPS-220,Supplier A,2026-08-03,5,pass
+L-RAD-2407,RAD-230,Supplier C,2026-08-03,5,pass
+L-CMP-2407,CMP-240,Supplier D,2026-08-03,5,pass
+L-THM-2408,CAM-310,Supplier E,2026-08-05,4,pass
+L-RGB-2408,CAM-320,Supplier E,2026-08-05,4,pass

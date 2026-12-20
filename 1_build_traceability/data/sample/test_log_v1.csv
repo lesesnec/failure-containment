@@ -1,0 +1,14 @@
+id,aircraft,type,flight,date,fw,result,failure
+T-B-001,SAR-001,bench,,08/30/2026,1.2.0,pass,
+T-G-001,SAR-001,ground,,08/31/2026,1.2.0,pass,
+T-B-002,SAR-002,bench,,09/03/2026,1.2.0,pass,
+T-G-002,SAR-002,ground,,09/04/2026,1.2.0,pass,
+T-B-003,SAR-003,bench,,09/07/2026,1.2.0,pass,
+T-G-003,SAR-003,ground,,09/08/2026,1.2.0,fail,ESC calibration out of range
+T-B-004,SAR-004,bench,,09/11/2026,1.2.0,pass,
+T-G-004,SAR-004,ground,,09/12/2026,1.2.0,pass,
+T-F-001,SAR-001,flight,1,09/17/2026,1.2.0,pass,
+T-F-002,SAR-002,flight,2,09/20/2026,1.2.0,pass,
+T-F-003,SAR-003,flight,3,09/23/2026,1.2.0,pass,
+T-F-004,SAR-004,flight,4,09/26/2026,1.2.0,pass,
+T-F-005,SAR-001,flight,5,09/29/2026,1.2.0,pass,

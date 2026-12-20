@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept mockup: Containment panel on an NCR</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f4;--surface:#fff;--text:#191919;--muted:#666;--border:#e2e2e0;--accent:#257de0;--accent-text:#fff;
+--warn:#b54708;--warn-bg:#fff4e5;--crit:#b42318;--crit-bg:#fef3f2;--ok:#027a48;--ok-bg:#ecfdf3}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141414;--surface:#1f1f1f;--text:#efefef;--muted:#9c9c9c;--border:#333;
+--accent:#338ced;--warn:#f5a35c;--warn-bg:#3a2612;--crit:#f97066;--crit-bg:#3b1715;--ok:#4ed39a;--ok-bg:#10301f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.note{background:var(--warn-bg);color:var(--warn);padding:8px 20px;font-size:12.5px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+.crumb{color:var(--muted)}.pill{font-size:11.5px;padding:2px 8px;border-radius:99px;font-weight:500}
+.pill.open{background:var(--crit-bg);color:var(--crit)}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+main{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px 20px;max-width:1240px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 4px}h3{font-size:13px;margin:16px 0 6px;color:var(--muted);font-weight:500}
+dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:8px 0 0;font-size:13px}dt{color:var(--muted)}dd{margin:0}
+.new{font-size:10.5px;background:var(--accent);color:var(--accent-text);padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--muted);font-weight:500}td.num,th.num{text-align:right}tr.sel{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 0;flex-wrap:wrap}
+button{font:inherit;border-radius:8px;padding:7px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.lots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}.lot{border:1px solid var(--border);border-radius:8px;padding:10px}
+.lot b{font-size:20px}.lot.hi{border-color:var(--crit)}
+.check{border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13px}.check.block{background:var(--crit-bg);color:var(--crit)}
+.toast{margin-top:10px;font-size:13px;color:var(--ok)}.ai{border:1px dashed var(--border);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13px}
+.tw{overflow-x:auto}
+</style></head><body>
+<div class="note">▲ Concept mockup for a product case study. Data is synthetic.</div>
+<div class="top"><span class="crumb">Quality / Nonconformances /</span><h1>NCR-001</h1><span class="pill open">● Open</span></div>
+<main>
+<section class="card">
+  <h2>Lift motor overtemp</h2>
+  <dl>
+    <dt>Failed serial</dt><dd>MTR-410-0014</dd>
+    <dt>Part</dt><dd>MTR-410 Lift motor, rev A</dd>
+    <dt>Lot</dt><dd>L-MTR-2411 · Supplier B</dd>
+    <dt>Found in</dt><dd>Flight test T-F-006 on SAR-002</dd>
+    <dt>Opened</dt><dd>2026-10-02</dd>
+    <dt>Disposition</dt><dd><select id="disp"><option value="">Choose…</option><option>use-as-is</option><option>rework</option><option selected>return-to-vendor</option><option>scrap</option></select></dd>
+    <dt>Installed in</dt><dd id="where">SAR-002 <span class="pill warn">still installed</span></dd>
+  </dl>
+  <div class="check block" id="closecheck">▲ Can't close yet: MTR-410-0014 is dispositioned return-to-vendor but is still installed in SAR-002. Remove it, or override with a reason.</div>
+  <div class="bar"><button id="remove">Create removal task</button><button id="close" disabled>Close NCR</button></div>
+</section>
+
+<section class="card">
+  <h2>Containment <span class="new">NEW</span></h2>
+  <p class="sub">Other serials that share this failure's lot. Ranked by exposure since the NCR opened.</p>
+  <div class="lots">
+    <div class="lot hi"><div class="sub" style="margin:0">This lot · L-MTR-2411</div><b>0.50</b> NCRs per installed unit<div class="sub" style="margin:0">4 NCRs · 8 installed</div></div>
+    <div class="lot"><div class="sub" style="margin:0">Other lot · L-MTR-2409</div><b>0.00</b> NCRs per installed unit<div class="sub" style="margin:0">0 NCRs · 9 installed</div></div>
+  </div>
+  <h3>At-risk serials (9)</h3>
+  <div class="tw"><table id="risk"><thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Serial</th><th>Installed in</th>
+  <th class="num">Flights since NCR</th><th class="num">Own NCRs</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <div class="bar">
+    <button class="primary" id="act" disabled>Create inspect tasks</button>
+    <button id="hold" disabled>Place on hold</button>
+    <button id="none">No action needed…</button>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="ai"><b>Suggested by agent (needs approval):</b> Inspect the 7 installed motors from L-MTR-2411 before their next flight, starting with MTR-410-0015 and MTR-410-0019, which already have NCRs. Hold the 2 in stock. <button id="accept" style="margin-left:6px">Apply suggestion</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const [act,hold,all,toast,accept,none,disp,where,remove,closeBtn,closecheck]=["act","hold","all","toast","accept","none","disp","where","remove","close","closecheck"].map($);
+const rows=[["MTR-410-0013","SAR-002",5,0],["MTR-410-0015","SAR-002",5,1],["MTR-410-0016","SAR-002",5,0],["MTR-410-0017","SAR-003",5,0],
+["MTR-410-0018","SAR-003",5,0],["MTR-410-0019","SAR-003",5,2],["MTR-410-0020","SAR-003",5,0],["MTR-410-0021","Stock",0,0],["MTR-410-0022","Stock",0,0]];
+const status={};const tb=document.querySelector("#risk tbody");
+function render(){tb.innerHTML=rows.map(([s,w,f,n],i)=>`<tr data-i="${i}"><td><input type="checkbox" class="r" aria-label="Select ${s}"></td><td>${s}</td><td>${w}</td><td class="num">${f}</td><td class="num">${n}</td><td>${status[s]?`<span class="pill ${status[s]=="On hold"?"warn":"ok"}">${status[s]}</span>`:"—"}</td></tr>`).join("");}
+render();
+function sel(){return [...document.querySelectorAll(".r")].map((c,i)=>c.checked?rows[i][0]:null).filter(Boolean)}
+function sync(){const n=sel().length;document.querySelectorAll(".r").forEach(c=>c.closest("tr").classList.toggle("sel",c.checked));
+ act.disabled=hold.disabled=!n;act.textContent=n?`Create inspect tasks (${n})`:"Create inspect tasks";hold.textContent=n?`Place on hold (${n})`:"Place on hold";}
+tb.addEventListener("change",sync);
+all.addEventListener("change",e=>{document.querySelectorAll(".r").forEach(c=>c.checked=e.target.checked);sync();});
+function apply(list,label){list.forEach(s=>status[s]=label);render();all.checked=false;sync();
+ toast.textContent=`✓ ${list.length} ${label.toLowerCase()} ${list.length==1?"task":"tasks"} created and linked to NCR-001.`;}
+act.onclick=()=>apply(sel(),"Inspect");hold.onclick=()=>apply(sel(),"On hold");
+accept.onclick=()=>{apply(rows.filter(r=>r[1]!="Stock").map(r=>r[0]),"Inspect");rows.filter(r=>r[1]=="Stock").forEach(r=>status[r[0]]="On hold");render();
+ toast.textContent="✓ 7 inspect tasks and 2 holds created and linked to NCR-001.";};
+none.onclick=()=>{toast.textContent="Record a reason to close containment with no action (logged for audit).";};
+function check(){const d=disp.value;const blocking=(d=="return-to-vendor"||d=="scrap")&&!removed;
+ closecheck.style.display=blocking?"block":"none";closeBtn.disabled=blocking||!d;}
+let removed=false;
+remove.onclick=()=>{removed=true;where.innerHTML='Removed from SAR-002 <span class="pill ok">● removed</span>';remove.disabled=true;check();};
+disp.onchange=check;check();
+closeBtn.onclick=()=>{document.querySelector(".pill.open").outerHTML='<span class="pill ok">● Closed</span>';closeBtn.disabled=true;};
+</script>
+</body></html>

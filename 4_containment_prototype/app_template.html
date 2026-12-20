@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Containment prototype</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f4;--surface:#fff;--text:#191919;--muted:#666;--border:#e2e2e0;--accent:#257de0;--accent-text:#fff;
+--warn:#b54708;--warn-bg:#fff4e5;--crit:#b42318;--crit-bg:#fef3f2;--ok:#027a48;--ok-bg:#ecfdf3;--sel:rgba(37,125,224,.10)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141414;--surface:#1f1f1f;--text:#efefef;--muted:#9c9c9c;--border:#333;
+--accent:#338ced;--warn:#f5a35c;--warn-bg:#3a2612;--crit:#f97066;--crit-bg:#3b1715;--ok:#4ed39a;--ok-bg:#10301f;--sel:rgba(51,140,237,.16)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.note{background:var(--warn-bg);color:var(--warn);padding:8px 20px;font-size:12.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.note .grow{flex:1}
+.top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+.top h1{font-size:17px;margin:0}.crumb{color:var(--muted)}
+main{display:grid;grid-template-columns:230px 320px 1fr;gap:14px;padding:14px 20px;align-items:start}
+@media (max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+h2{font-size:15px;margin:0 0 4px}h3{font-size:12.5px;margin:14px 0 6px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+.list button{display:block;width:100%;text-align:left;border:0;border-radius:8px;background:none;padding:8px;margin:0 0 2px;color:var(--text);font:inherit;cursor:pointer}
+.list button:hover{background:var(--sel)}.list button.on{background:var(--sel);outline:1px solid var(--accent)}
+.list .id{font-weight:600}.list .sub{font-size:12px;color:var(--muted)}
+.pill{font-size:11px;padding:1px 7px;border-radius:99px;font-weight:500;white-space:nowrap}
+.pill.open{background:var(--crit-bg);color:var(--crit)}.pill.closed{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+dl{display:grid;grid-template-columns:100px 1fr;gap:6px 10px;margin:8px 0 0;font-size:13px}dt{color:var(--muted)}dd{margin:0}
+.sub{color:var(--muted);font-size:13px}
+.box{border-radius:8px;padding:9px 11px;margin-top:10px;font-size:13px}.box.crit{background:var(--crit-bg);color:var(--crit)}
+.box.warn{background:var(--warn-bg);color:var(--warn)}.box.ok{background:var(--ok-bg);color:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button.b{font:inherit;font-size:13px;border-radius:8px;padding:6px 11px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+button.b.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}button.b:disabled{opacity:.45;cursor:not-allowed}
+input.t,select{font:inherit;font-size:13px;padding:5px 7px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}
+input.t{flex:1;min-width:180px}
+.lots{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.lot{border:1px solid var(--border);border-radius:8px;padding:9px}.lot.this{border-color:var(--accent)}.lot b{font-size:19px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--muted);font-weight:500}.n{text-align:right;font-variant-numeric:tabular-nums}tr.sel{background:var(--sel)}
+.sugg{border:1px dashed var(--border);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13px}
+.toast{font-size:13px;color:var(--ok);min-height:18px;margin-top:8px}
+details.log{margin:0 20px 24px}details.log summary{cursor:pointer;color:var(--muted);padding:6px 0}
+.checks{list-style:none;padding:0;margin:0}.checks li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.checks .mk{width:18px;font-weight:700}.checks li.ok .mk{color:var(--ok)}.checks li.no .mk{color:var(--muted)}
+.why{font-size:12px;color:var(--muted);white-space:normal;min-width:220px}
+.seen{font-size:13px}.seen button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;padding:0}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+</style></head><body>
+<div class="note"><span class="grow" id="banner"></span><button class="b" id="reset">Reset prototype</button></div>
+<div class="top"><span class="crumb">Quality / Nonconformances /</span><h1 id="title">Containment prototype</h1><span id="hdrpill"></span></div>
+<main>
+  <nav class="card list" aria-label="NCRs"><h2>NCRs</h2><div id="ncrlist"></div></nav>
+  <section class="card" id="detail" aria-label="NCR detail"></section>
+  <section class="card" id="contain" aria-label="Containment"></section>
+</main>
+<details class="log" id="logwrap"><summary id="logsum">Product events</summary>
+  <div class="card"><p class="sub">Every action in this prototype logs the events named in the PRD. Export them as CSV in the same format as the usage funnel's input.</p>
+  <div class="row"><button class="b" id="export">Export events CSV</button></div><div class="tw" id="log"></div></div>
+</details>
+<script>
+const DATA = /*__DATA__*/null;
+const KEY = "containment-prototype-v2";
+const TODAY = new Date().toISOString().slice(0, 10);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- state ----------
+const blank = () => ({removed: {}, tasks: [], decisions: {}, dispositions: {}, closed: {}, actions: {}, retests: [], events: []});
+let S;
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = blank(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+function log(event, ncr, detail = "") {
+  S.events.push({ts: new Date().toISOString().slice(0, 16), customer: "Prototype", ncr_id: ncr, event, detail});
+  save();
+}
+
+const NEED_PASSES = 2;  // passing re-tests required after the fix (per customer in the PRD)
+// ---------- data helpers ----------
+const by = (arr, k) => Object.fromEntries(arr.map(r => [r[k], r]));
+const SER = by(DATA.serials, "serial"), PART = by(DATA.parts, "part_number"), LOT = by(DATA.lots, "lot_id");
+const NCR = by(DATA.ncrs, "ncr_id"), TEST = by(DATA.tests, "test_id");
+const removedAt = i => S.removed[i.install_id] || i.removed_at;
+const currentInstall = s => DATA.installs.find(i => i.child_serial === s && !removedAt(i));
+function topOf(serial) {
+  let p = serial, seen = 0;
+  for (;;) { const i = currentInstall(p); if (!i || seen++ > 10) return p; p = i.parent_serial; }
+}
+const whereNow = s => { const i = currentInstall(s); return i ? topOf(i.parent_serial) : null; };
+// Flights flown by the aircraft carrying `serial` since `since`, counting only while it was installed.
+function exposure(serial, since) {
+  let n = 0;
+  for (const i of DATA.installs.filter(x => x.child_serial === serial)) {
+    const unit = topOf(i.parent_serial);
+    const start = i.installed_at > since ? i.installed_at : since, end = removedAt(i) || "9999-12-31";
+    n += DATA.tests.filter(t => t.serial === unit && t.stage === "flight" && t.test_date >= start && t.test_date < end).length;
+  }
+  return n;
+}
+const everInstalled = s => DATA.installs.some(i => i.child_serial === s);
+const ncrsOn = s => DATA.ncrs.filter(n => n.serial === s);
+function lotStats(pn) {
+  return DATA.lots.filter(l => l.part_number === pn).map(l => {
+    const ser = DATA.serials.filter(s => s.lot_id === l.lot_id);
+    const installed = ser.filter(s => everInstalled(s.serial)).length;
+    const ncrs = DATA.ncrs.filter(n => ser.some(s => s.serial === n.serial)).length;
+    return {lot: l.lot_id, supplier: l.supplier, qty: l.qty, records: ser.length, installed, ncrs, rate: installed ? ncrs / installed : 0};
+  });
+}
+const tasksFor = s => S.tasks.filter(t => t.serial === s);
+const disposition = n => S.dispositions[n.ncr_id] ?? n.disposition ?? "";
+const isClosed = n => !!S.closed[n.ncr_id] || n.status === "closed";
+const unexecuted = n => ["scrap", "return-to-vendor"].includes(disposition(n)) && !!currentInstall(n.serial);
+
+// Recurrence: same failure mode on the same serial or lot, opened after this NCR closed.
+function recurrences(n) {
+  const closedOn = (S.closed[n.ncr_id] || {}).ts || n.closed;
+  if (!closedOn) return [];
+  const lot = SER[n.serial].lot_id;
+  return DATA.ncrs.filter(x => x.ncr_id !== n.ncr_id && x.failure_mode === n.failure_mode && x.opened > closedOn.slice(0, 10) &&
+    (x.serial === n.serial || (lot && SER[x.serial].lot_id === lot)));
+}
+// Past NCRs that look related: same failure mode, or same part number, opened before this one.
+function seenBefore(n) {
+  const pn = SER[n.serial].part_number;
+  return DATA.ncrs.filter(x => x.ncr_id !== n.ncr_id && x.opened <= n.opened &&
+    (x.failure_mode === n.failure_mode || SER[x.serial].part_number === pn))
+    .map(x => ({n: x, why: x.failure_mode === n.failure_mode ? "same failure mode" : "same part", recurred: recurrences(x).length > 0}))
+    .sort((a, b) => b.n.opened.localeCompare(a.n.opened));
+}
+const unitUnderTest = n => (TEST[n.test_id] || {}).serial;
+function verification(n) {
+  const a = S.actions[n.ncr_id];
+  const unit = unitUnderTest(n);
+  const passes = a ? S.retests.filter(t => t.ncr === n.ncr_id && t.result === "pass").length : 0;
+  return {
+    disposition: {ok: !!disposition(n) && !unexecuted(n), text: !disposition(n) ? "Choose a disposition" :
+      unexecuted(n) ? `${n.serial} is dispositioned ${disposition(n)} but still installed in ${whereNow(n.serial)}` : `Disposition ${disposition(n)} carried out`},
+    action: {ok: !!a, text: a ? `${a.owner}: ${a.evidence} (${a.ts.slice(0, 10)})` : "Record the corrective action: owner and evidence it was implemented"},
+    verify: {ok: passes >= NEED_PASSES, text: a ? `${passes} of ${NEED_PASSES} passing re-tests on ${unit || "the affected unit"} since the fix` : `Needs ${NEED_PASSES} passing re-tests after the corrective action`},
+    unit,
+  };
+}
+
+// Common-factor analysis: for all NCRs with this failure mode, is one lot or one config behind all of them?
+function factors(n) {
+  const related = DATA.ncrs.filter(x => x.failure_mode === n.failure_mode);
+  const flights = DATA.tests.filter(t => t.stage === "flight");
+  const out = [];
+  const fws = [...new Set(flights.map(t => t.firmware))].sort();
+  if (fws.length > 1) {
+    const rows = fws.map(fw => {
+      const fl = flights.filter(t => t.firmware === fw);
+      const f = related.filter(x => TEST[x.test_id] && TEST[x.test_id].stage === "flight" && TEST[x.test_id].firmware === fw).length;
+      return {value: fw, fails: f, n: fl.length, rate: fl.length ? f / fl.length : 0};
+    });
+    const hit = rows.filter(r => r.fails);
+    out.push({kind: "config", rows, strong: hit.length === 1 && related.length >= 2, value: hit.length === 1 ? hit[0].value : null});
+  }
+  const lots = [...new Set(related.map(x => SER[x.serial].lot_id).filter(Boolean))];
+  const st = SER[n.serial].lot_id ? lotStats(SER[n.serial].part_number) : [];
+  const others = st.filter(r => !lots.includes(r.lot));
+  out.push({kind: "lot", rows: st.map(r => ({value: r.lot, fails: r.ncrs, n: r.installed, rate: r.rate})),
+    strong: lots.length === 1 && related.length >= 2 && others.length > 0 && others.every(r => r.ncrs === 0), value: lots.length === 1 ? lots[0] : null});
+  return {related, out};
+}
+function factorText(n, f) {
+  const cfg = f.out.find(x => x.kind === "config"), lot = f.out.find(x => x.kind === "lot");
+  const parts = [];
+  if (cfg && cfg.strong) {
+    const h = cfg.rows.find(r => r.value === cfg.value), rest = cfg.rows.filter(r => r.value !== cfg.value);
+    parts.push(`All ${f.related.length} "${n.failure_mode}" NCRs happened on config ${cfg.value} (${h.fails} of ${h.n} flights) and none on ${rest.map(r => `${r.value} (0 of ${r.n})`).join(", ")}. This looks like a config problem: contain by config, not by lot.`);
+  }
+  if (lot && lot.strong) parts.push(`All ${f.related.length} "${n.failure_mode}" NCRs are on parts from lot ${lot.value}, and other lots of the same part have none. Contain by lot.`);
+  if (!parts.length) parts.push(f.related.length > 1 ? `${f.related.length} NCRs share this failure mode, but no single lot or config explains all of them.` : "This is the first NCR with this failure mode. Not enough history to point at a lot or config.");
+  return parts.join(" ");
+}
+function configRows(n, fw) {
+  const flights = DATA.tests.filter(t => t.stage === "flight");
+  const units = [...new Set(flights.map(t => t.serial))].sort();
+  return units.map(u => {
+    const mine = flights.filter(t => t.serial === u).sort((a, b) => a.test_date.localeCompare(b.test_date));
+    const latest = mine.length ? mine[mine.length - 1].firmware : null;
+    const onFw = mine.filter(t => t.firmware === fw), since = onFw.filter(t => t.test_date >= n.opened).length;
+    return {serial: u, where: `on config ${latest}`, latest, flights: since,
+      why: `Latest flight (${mine.length ? mine[mine.length - 1].test_date : "n/a"}) used config ${fw}; ${onFw.length} flights on ${fw} in total, ${since} since ${n.opened}`,
+      own: DATA.ncrs.filter(x => x.failure_mode === n.failure_mode && TEST[x.test_id] && TEST[x.test_id].serial === u).length, tasks: tasksFor(u)};
+  }).filter(r => r.latest === fw && r.serial !== (TEST[n.test_id] || {}).serial)
+    .sort((a, b) => b.flights - a.flights || b.own - a.own);
+}
+
+function containment(n) {
+  const failed = SER[n.serial], lot = failed.lot_id;
+  if (scope.kind === "config") return {scope: "config", value: scope.value, lot, part: failed.part_number, rows: configRows(n, scope.value), stats: lot ? lotStats(failed.part_number) : []};
+  if (!lot) return null;
+  const L = LOT[lot];
+  const rows = DATA.serials.filter(s => s.lot_id === lot && s.serial !== n.serial).map(s => {
+    const i = currentInstall(s.serial), fl = exposure(s.serial, n.opened), own = ncrsOn(s.serial);
+    const why = [`Shares lot ${lot} (received ${L.received_date})`,
+      i ? `in ${i.parent_serial} since ${i.installed_at}` : "in stock",
+      i ? `${fl} flight${fl === 1 ? "" : "s"} since NCR` : null,
+      own.length ? `own NCRs ${own.map(x => x.ncr_id).join(", ")}` : null].filter(Boolean).join(" · ");
+    return {serial: s.serial, where: whereNow(s.serial), flights: fl, own: own.length, tasks: tasksFor(s.serial), why};
+  });
+  rows.sort((a, b) => b.flights - a.flights || b.own - a.own || a.serial.localeCompare(b.serial));
+  return {scope: "lot", value: lot, lot, part: failed.part_number, rows, stats: lotStats(failed.part_number)};
+}
+function suggestion(n, c) {
+  if (c.scope === "config") {
+    const pending = c.rows.filter(r => !r.tasks.length);
+    return {kind: pending.length ? "act" : "none", inspect: [], hold: pending,
+      text: pending.length ? `Hold ${pending.length} ${pending.length === 1 ? "aircraft" : "aircraft"} still on config ${c.value} (${pending.map(r => r.serial).join(", ")}) until the config is fixed or rolled back. The failed parts themselves may be fine; consider "use-as-is" once the config is confirmed as the cause.` : `All aircraft on config ${c.value} already have tasks.`};
+  }
+  const me = c.stats.find(s => s.lot === c.lot), others = c.stats.filter(s => s.lot !== c.lot);
+  const otherRate = others.length ? others.reduce((a, s) => a + s.ncrs, 0) / Math.max(1, others.reduce((a, s) => a + s.installed, 0)) : 0;
+  const lotProblem = me.ncrs >= 2 && me.rate > otherRate;
+  const pending = c.rows.filter(r => !r.tasks.length);
+  if (!lotProblem) return {kind: "none", text: `This is the only NCR on lot ${c.lot} (or its rate is in line with other lots). No lot-wide action suggested; record "no action" with a reason, or inspect selectively.`};
+  const inspect = pending.filter(r => r.where), hold = pending.filter(r => !r.where);
+  const first = inspect.filter(r => r.own).map(r => r.serial);
+  return {kind: "act", inspect, hold,
+    text: `Lot ${c.lot} has ${me.ncrs} NCRs on ${me.installed} installed units (${me.rate.toFixed(2)} per unit) vs ${otherRate.toFixed(2)} for other lots. ` +
+      (inspect.length ? `Inspect the ${inspect.length} installed ${inspect.length === 1 ? "unit" : "units"} before next flight` + (first.length ? `, starting with ${first.join(" and ")}, which already ${first.length === 1 ? "has" : "have"} NCRs` : "") + ". " : "") +
+      (hold.length ? `Hold the ${hold.length} in stock.` : "")};
+}
+
+// ---------- rendering ----------
+let scope = {kind: "lot"}, caOpen = false;
+let current = DATA.ncrs[0].ncr_id, selected = new Set(), viewed = new Set(), overriding = false, noActionOpen = false, toast = "";
+
+function renderList() {
+  $("ncrlist").innerHTML = DATA.ncrs.map(n => {
+    const flag = (isClosed(n) && recurrences(n).length ? '<span class="pill warn">▲ recurred</span> ' : "") +
+      (isClosed(n) && unexecuted(n) ? '<span class="pill warn">▲ part still installed</span>' : "");
+    return `<button class="${n.ncr_id === current ? "on" : ""}" data-ncr="${esc(n.ncr_id)}"><span class="id">${esc(n.ncr_id)}</span>
+      <span class="pill ${isClosed(n) ? "closed" : "open"}">${isClosed(n) ? "● Closed" : "● Open"}</span> ${flag}
+      <div class="sub">${esc(n.failure_mode)}</div></button>`;
+  }).join("");
+}
+
+function renderDetail(n) {
+  const s = SER[n.serial], p = PART[s.part_number], lot = s.lot_id ? LOT[s.lot_id] : null, t = TEST[n.test_id];
+  const inst = currentInstall(n.serial), where = inst ? topOf(inst.parent_serial) : null;
+  const closed = isClosed(n), blocked = unexecuted(n);
+  const disp = disposition(n);
+  const removalOpen = S.tasks.some(x => x.serial === n.serial && x.kind === "Remove");
+  const v = verification(n), rec = recurrences(n);
+  const item = (x, label) => `<li class="${x.ok ? "ok" : "no"}"><span class="mk">${x.ok ? "✓" : "○"}</span><div><b>${label}</b><div class="sub">${esc(x.text)}</div></div></li>`;
+  let check = "";
+  if (closed) {
+    const ov = (S.closed[n.ncr_id] || {}).override;
+    check = (rec.length ? `<div class="box crit">▲ Recurred: the same failure came back on ${rec.map(r => `${esc(r.ncr_id)} (${esc(r.serial)}, ${esc(r.opened)})`).join(", ")} after this NCR closed. The fix did not hold.</div>` : "") +
+      (blocked ? `<div class="box warn">▲ ${esc(n.serial)} was dispositioned ${esc(disp)} but is still installed in ${esc(where)}.</div>` : "") +
+      (!S.closed[n.ncr_id] ? `<div class="box warn">Closed before verified closure existed: no corrective-action evidence or re-tests on record.</div>` : ov ? `<div class="box warn">Closed with override: “${esc(ov)}”</div>` : `<div class="box ok">● Closed with full verification evidence.</div>`);
+  } else {
+    check = `<h3>Verified closure</h3><ul class="checks">${item(v.disposition, "1. Disposition carried out")}${item(v.action, "2. Corrective action implemented")}${item(v.verify, "3. Fix verified on later tests")}</ul>
+      ${!S.actions[n.ncr_id] && caOpen ? `<div class="row"><input class="t" id="caowner" placeholder="Owner" style="max-width:120px"><input class="t" id="caev" placeholder="Evidence, e.g. WI-MTR rev C released"><button class="b primary" id="caok">Record</button></div>` : ""}
+      <div class="row">${!S.actions[n.ncr_id] && !caOpen ? `<button class="b" id="ca">Record corrective action…</button>` : ""}
+        ${S.actions[n.ncr_id] && !v.verify.ok ? `<button class="b" id="retest">Record passing re-test on ${esc(v.unit)}</button>` : ""}</div>`;
+  }
+  $("detail").innerHTML = `<h2>${esc(n.failure_mode)}</h2>
+    <dl><dt>Failed serial</dt><dd>${esc(n.serial)}</dd>
+    <dt>Part</dt><dd>${esc(p.part_number)} ${esc(p.name)}, rev ${esc(s.revision)}</dd>
+    <dt>Lot</dt><dd>${lot ? `${esc(lot.lot_id)} · ${esc(lot.supplier)}` : "No lot (built in house)"}</dd>
+    <dt>Found in</dt><dd>${t ? `${esc(t.stage)} test ${esc(t.test_id)} on ${esc(t.serial)}` : "n/a"}</dd>
+    <dt>Opened</dt><dd>${esc(n.opened)}</dd>
+    <dt>Disposition</dt><dd>${closed ? esc(disp || "none") : `<select id="disp"><option value="">Choose…</option>${["use-as-is", "rework", "return-to-vendor", "scrap"].map(o => `<option ${o === disp ? "selected" : ""}>${o}</option>`).join("")}</select>`}</dd>
+    <dt>Installed in</dt><dd>${where ? `${esc(where)} <span class="pill warn">installed</span>` : `<span class="pill ok">● not installed</span>`}</dd>
+    ${n.root_cause ? `<dt>Root cause</dt><dd>${esc(n.root_cause)}</dd>` : ""}</dl>
+    ${check}
+    ${overriding ? `<div class="row"><input class="t" id="ovr" placeholder="Reason for override (logged for audit)"><button class="b primary" id="ovrok">Override and close</button><button class="b" id="ovrx">Cancel</button></div>` : ""}
+    <div class="row">${inst && !removalOpen ? `<button class="b" id="remove">Remove ${esc(n.serial)} from ${esc(where)}</button>` : ""}
+      ${!closed ? `<button class="b primary" id="close" ${v.disposition.ok && v.action.ok && v.verify.ok ? "" : "disabled"}>Close NCR</button>` : ""}
+      ${!closed && !(v.disposition.ok && v.action.ok && v.verify.ok) && !overriding && disp ? `<button class="b" id="override">Close with override…</button>` : ""}</div>`;
+}
+
+function seenHtml(n) {
+  const sb = seenBefore(n);
+  if (!sb.length) return `<h3>Seen before</h3><p class="sub">No earlier NCRs with this failure mode or part.</p>`;
+  return `<h3>Seen before (${sb.length})</h3><div class="seen">${sb.map(x => `<div>· <button data-ncr="${esc(x.n.ncr_id)}">${esc(x.n.ncr_id)}</button> ${esc(x.n.opened)} · ${esc(x.n.failure_mode)} on ${esc(x.n.serial)} · <span class="sub">${esc(x.why)}${x.n.root_cause ? `; root cause: ${esc(x.n.root_cause)}` : ""}</span>${x.recurred ? ' <span class="pill warn">▲ fix did not hold</span>' : ""}</div>`).join("")}</div>`;
+}
+
+function renderContain(n) {
+  const f = factors(n), cfg = f.out.find(x => x.kind === "config");
+  const c = containment(n);
+  if (!c) { $("contain").innerHTML = `<h2>Containment</h2>${seenHtml(n)}<p class="empty">The failed part has no lot, so there is nothing to contain by lot.</p>`; return; }
+  if (!viewed.has(n.ncr_id)) { viewed.add(n.ncr_id); log("containment_panel_viewed", n.ncr_id); }
+  const dec = S.decisions[n.ncr_id];
+  const sug = suggestion(n, c);
+  const lotRec = c.stats.find(s => s.lot === c.lot);
+  const missing = lotRec ? lotRec.qty - lotRec.records : 0;
+  const scopes = [c.lot ? `<option value="lot" ${c.scope === "lot" ? "selected" : ""}>Same lot (${esc(c.lot)})</option>` : "",
+    ...(cfg ? cfg.rows.filter(r => r.fails).map(r => `<option value="config:${esc(r.value)}" ${c.scope === "config" && c.value === r.value ? "selected" : ""}>Aircraft on config ${esc(r.value)}</option>`) : [])].join("");
+  $("contain").innerHTML = `<h2>Containment</h2>
+    <div class="box ${cfg && cfg.strong ? "warn" : "ok"}" style="margin-top:6px"><b>Common factor:</b> ${esc(factorText(n, f))}</div>
+    ${seenHtml(n)}
+    <div class="row"><label class="sub" for="scope">Contain by</label><select id="scope">${scopes}</select></div>
+    <p class="sub">${c.scope === "lot" ? `Other serials from lot ${esc(c.lot)}, ranked by flights flown since this NCR opened.` : `Aircraft whose latest flight used config ${esc(c.value)}, ranked by flights on that config since this NCR opened.`}</p>
+    ${dec ? `<div class="box ok">● Decision recorded ${esc(dec.ts)}: ${esc(dec.kind)}${dec.reason ? ` (“${esc(dec.reason)}”)` : ""}.</div>` : ""}
+    ${c.stats.length ? `<h3>Lots of ${esc(c.part)}</h3>` : ""}
+    <div class="lots">${c.stats.map(s => `<div class="lot ${s.lot === c.lot ? "this" : ""}"><div class="sub">${s.lot === c.lot ? "This lot" : "Other lot"} · ${esc(s.lot)}</div>
+      <b>${s.rate.toFixed(2)}</b> NCRs per installed unit<div class="sub">${s.ncrs} NCRs · ${s.installed} installed${s.installed < 10 ? " · small sample" : ""}</div></div>`).join("")}</div>
+    ${missing > 0 ? `<div class="box warn">▲ ${missing} of ${lotRec.qty} units in this lot have no serial record, so this list may be incomplete.</div>` : ""}
+    <h3>At-risk ${c.scope === "lot" ? "serials" : "aircraft"} (${c.rows.length})</h3>
+    <div class="tw"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Serial</th><th>Where now</th>
+      <th class="n">Flights since NCR</th><th class="n">${c.scope === "lot" ? "Own NCRs" : "Same-mode NCRs"}</th><th>Why flagged</th><th>Tasks</th></tr></thead><tbody>
+      ${c.rows.map(r => `<tr class="${selected.has(r.serial) ? "sel" : ""}"><td><input type="checkbox" class="r" data-s="${esc(r.serial)}" ${selected.has(r.serial) ? "checked" : ""} aria-label="Select ${esc(r.serial)}"></td>
+        <td>${esc(r.serial)}</td><td>${r.where ? esc(r.where) : "Stock"}</td><td class="n">${r.flights}</td><td class="n">${r.own}</td><td class="why">${esc(r.why)}</td>
+        <td>${r.tasks.map(t => `<span class="pill ${t.kind === "Hold" ? "warn" : "ok"}">${esc(t.kind)}</span>`).join(" ") || "—"}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="row"><button class="b primary" id="inspect" ${selected.size ? "" : "disabled"}>Create inspect tasks${selected.size ? ` (${selected.size})` : ""}</button>
+      <button class="b" id="hold" ${selected.size ? "" : "disabled"}>Place on hold${selected.size ? ` (${selected.size})` : ""}</button>
+      <button class="b" id="noact">No action needed…</button></div>
+    ${noActionOpen ? `<div class="row"><input class="t" id="nareason" placeholder="Why no action? (logged for audit)"><button class="b primary" id="naok">Record</button><button class="b" id="nax">Cancel</button></div>` : ""}
+    <div class="toast" role="status">${esc(toast)}</div>
+    <div class="sugg"><b>Suggested (needs approval):</b> ${esc(sug.text)}
+      ${sug.kind === "act" && (sug.inspect.length || sug.hold.length) ? ` <button class="b" id="apply">Apply suggestion</button>` : ""}
+      <div class="sub" style="margin-top:4px">Rule-based here. In a production system an AI assistant could draft this, with a person approving.</div></div>`;
+}
+
+function renderLog() {
+  $("logsum").textContent = `Product events (${S.events.length})`;
+  $("log").innerHTML = S.events.length ? `<table><thead><tr><th>Time (UTC)</th><th>NCR</th><th>Event</th><th>Detail</th></tr></thead><tbody>${
+    S.events.slice().reverse().map(e => `<tr><td>${esc(e.ts)}</td><td>${esc(e.ncr_id)}</td><td>${esc(e.event)}</td><td>${esc(e.detail)}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">No events yet.</p>';
+}
+
+function render() {
+  const n = NCR[current];
+  $("title").textContent = n.ncr_id;
+  $("hdrpill").innerHTML = `<span class="pill ${isClosed(n) ? "closed" : "open"}">${isClosed(n) ? "● Closed" : "● Open"}</span>`;
+  renderList(); renderDetail(n); renderContain(n); renderLog();
+}
+
+function defaultScope(n) {
+  const cfg = factors(n).out.find(x => x.kind === "config");
+  if ((cfg && cfg.strong) || !SER[n.serial].lot_id) return cfg && cfg.value ? {kind: "config", value: cfg.value} : {kind: "lot"};
+  return {kind: "lot"};
+}
+
+// ---------- actions ----------
+function addTasks(serials, kind) {
+  const n = current;
+  serials.forEach(s => S.tasks.push({id: S.tasks.length + 1, ncr: n, serial: s, kind, created: TODAY}));
+  log("containment_task_created", n, `${kind}: ${serials.join(" ")}`);
+  if (!S.decisions[n]) S.decisions[n] = {kind: "tasks created", ts: new Date().toISOString().slice(0, 16)};
+  toast = `✓ ${serials.length} ${kind.toLowerCase()} ${serials.length === 1 ? "task" : "tasks"} created and linked to ${n}.`;
+  selected.clear(); save(); render();
+}
+function closeNcr(reason) {
+  const n = NCR[current];
+  S.closed[n.ncr_id] = {ts: new Date().toISOString().slice(0, 16), override: reason || ""};
+  if (reason) log("close_override", n.ncr_id, reason);
+  log("ncr_closed", n.ncr_id);
+  overriding = false; save(); render();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ncr) { current = b.dataset.ncr; scope = defaultScope(NCR[current]); selected.clear(); overriding = noActionOpen = caOpen = false; toast = ""; log("ncr_viewed", current); render(); return; }
+  switch (b.id) {
+    case "inspect": addTasks([...selected], "Inspect"); break;
+    case "hold": addTasks([...selected], "Hold"); break;
+    case "apply": {
+      const c = containment(NCR[current]), s = suggestion(NCR[current], c);
+      if (s.inspect.length) addTasks(s.inspect.map(r => r.serial), "Inspect");
+      if (s.hold.length) addTasks(s.hold.map(r => r.serial), "Hold");
+      toast = `✓ Suggestion applied: ${s.inspect.length} inspect and ${s.hold.length} hold tasks linked to ${current}.`; render(); break;
+    }
+    case "noact": noActionOpen = true; render(); $("nareason").focus(); break;
+    case "nax": noActionOpen = false; render(); break;
+    case "naok": {
+      const r = $("nareason").value.trim(); if (!r) { $("nareason").focus(); return; }
+      S.decisions[current] = {kind: "no action", reason: r, ts: new Date().toISOString().slice(0, 16)};
+      log("containment_no_action", current, r); noActionOpen = false; toast = "✓ No-action decision recorded."; save(); render(); break;
+    }
+    case "remove": {
+      const n = NCR[current], i = currentInstall(n.serial);
+      S.removed[i.install_id] = TODAY;
+      S.tasks.push({id: S.tasks.length + 1, ncr: n.ncr_id, serial: n.serial, kind: "Remove", created: TODAY});
+      log("removal_task_created", n.ncr_id, `${n.serial} from ${i.parent_serial}`); save(); render(); break;
+    }
+    case "close": closeNcr(""); break;
+    case "override": {
+      const v = verification(NCR[current]);
+      log("close_blocked", current, ["disposition", "action", "verify"].filter(k => !v[k].ok).join(" "));
+      overriding = true; render(); $("ovr").focus(); break;
+    }
+    case "ca": caOpen = true; render(); $("caowner").focus(); break;
+    case "caok": {
+      const o = $("caowner").value.trim(), ev = $("caev").value.trim();
+      if (!o) { $("caowner").focus(); return; } if (!ev) { $("caev").focus(); return; }
+      S.actions[current] = {owner: o, evidence: ev, ts: new Date().toISOString().slice(0, 16)};
+      log("corrective_action_recorded", current, `${o}: ${ev}`); caOpen = false; save(); render(); break;
+    }
+    case "retest": {
+      const u = unitUnderTest(NCR[current]);
+      S.retests.push({ncr: current, unit: u, result: "pass", ts: new Date().toISOString().slice(0, 16)});
+      log("verification_test_recorded", current, `${u}: pass`); save(); render(); break;
+    }
+    case "ovrx": overriding = false; render(); break;
+    case "ovrok": { const r = $("ovr").value.trim(); if (!r) { $("ovr").focus(); return; } closeNcr(r); break; }
+    case "export": {
+      const rows = [["ts", "customer", "ncr_id", "event", "detail"], ...S.events.map(e => [e.ts, e.customer, e.ncr_id, e.event, e.detail])];
+      const csv = rows.map(r => r.map(v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
+      a.download = "prototype_events.csv"; a.click(); URL.revokeObjectURL(a.href); break;
+    }
+    case "reset": S = blank(); save(); viewed.clear(); selected.clear(); toast = ""; overriding = noActionOpen = caOpen = false; render(); break;
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "scope") { const v = e.target.value; scope = v === "lot" ? {kind: "lot"} : {kind: "config", value: v.slice(7)}; selected.clear(); log("containment_scope_changed", current, v); render(); return; }
+  if (e.target.id === "disp") { S.dispositions[current] = e.target.value; log("disposition_set", current, e.target.value); save(); render(); }
+  else if (e.target.id === "all") { const c = containment(NCR[current]); selected = new Set(e.target.checked ? c.rows.map(r => r.serial) : []); render(); }
+  else if (e.target.classList.contains("r")) { e.target.checked ? selected.add(e.target.dataset.s) : selected.delete(e.target.dataset.s); render(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (e.target.id === "nareason") $("naok").click();
+  if (e.target.id === "ovr") $("ovrok").click();
+  if (e.target.id === "caev" || e.target.id === "caowner") $("caok").click();
+});
+
+$("banner").textContent = (DATA.synthetic ? "▲ Synthetic drone build data. " : "") +
+  "Working prototype of a concept feature for a product case study. Your actions are saved in this browser only.";
+scope = defaultScope(NCR[current]);
+log("ncr_viewed", current);
+render();
+</script>
+</body></html>

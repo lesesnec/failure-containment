@@ -1,0 +1,9 @@
+ncr_id,test_id,serial,opened,closed,failure_mode,disposition,root_cause,status
+NCR-001,T-F-006,MTR-410-0014,2026-10-02,2026-10-10,Lift motor overtemp,return-to-vendor,Winding insulation below spec (suspected lot issue),closed
+NCR-002,T-F-010,MTR-410-0015,2026-10-14,2026-10-22,Lift motor overtemp,return-to-vendor,Winding insulation below spec (suspected lot issue),closed
+NCR-003,T-F-012,CAM-310-0004,2026-10-20,2026-10-28,Missed detection below recall target,use-as-is,Detection threshold too high for warm water background,closed
+NCR-004,T-F-015,MTR-410-0019,2026-10-29,2026-11-04,Lift motor overtemp,return-to-vendor,Winding insulation below spec (suspected lot issue),closed
+NCR-005,T-F-017,GPS-220-0001,2026-11-04,,GPS glitch / position drift,,,open
+NCR-006,T-F-019,MTR-410-0019,2026-11-10,,Lift motor overtemp,,,open
+NCR-007,T-F-022,GPS-220-0002,2026-11-19,,GPS glitch / position drift,,,open
+NCR-008,T-G-003,ESC-430-0011,2026-09-08,2026-09-10,ESC calibration out of range,rework,Calibration step skipped in WI rev A,closed
