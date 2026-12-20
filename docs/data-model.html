@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UAS build traceability tool · Failure containment</title><style>
+<title>Data model · Failure containment</title><style>
 :root{--red:#d92d20;--orange:#f08c00;--green:#12a05c;--gray:#c4c4bf;color-scheme:light;--bg:#f6f6f4;--surface:#fff;--surface-2:#fafaf9;--text:#191919;--muted:#626262;--border:#e4e4e1;
 --accent:#1f6fd1;--accent-bg:#eaf2fd;--warn:#a6450a;--warn-bg:#fff4e5;--crit:#b42318;--crit-bg:#fef3f2;--ok:#027a48;--ok-bg:#ecfdf3}
 @media (prefers-color-scheme:dark){:root{--red:#f97066;--orange:#f5a35c;--green:#4ed39a;--gray:#5c5c5c;color-scheme:dark;--bg:#121212;--surface:#1c1c1c;--surface-2:#222;--text:#efefef;--muted:#a3a3a3;--border:#323232;
@@ -63,11 +63,8 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <header class="topbar"><a class="brand" href="../index.html">Failure containment<span>A product case study</span></a><span class="grow"></span>
 <nav><a href="../index.html">Overview</a><a href="index.html" class="on">Documents</a><a href="../4_containment_prototype/containment_app.html">Prototype</a></nav></header>
 <div class="shell"><nav class="side" aria-label="Documents"><h4><a href="index.html" style="padding:0;display:inline;color:inherit">All documents</a></h4><h4>Discovery</h4><a href="interview-notes.html" class="">Interview notes</a><a href="interview-guide.html" class="">Interview guide</a><h4>Product</h4><a href="prd.html" class="">PRD</a><a href="competitive-scan.html" class="">Competitive scan</a><h4>Build</h4><a href="prototype.html" class="">Prototype</a><a href="data-model.html" class="on">Data model</a><a href="dashboards.html" class="">Dashboards</a></nav>
-<main class="doc"><div class="dochead"><div class="eyebrow">Build · Data model</div><h1>UAS build traceability tool</h1>
-          <div class="chips"><span class="chip">2 min read</span></div></div><p>A small traceability system for a drone build line, modeled on the objects a manufacturing execution system (MES) tracks: parts, supplier lots, serials, as-built genealogy, work steps, tests and nonconformance reports (NCRs). It answers the questions a quality engineer asks the day something fails in flight.</p>
-<blockquote>
-<p><strong>Status of the data:</strong> <code>data/sample/</code> is <strong>synthetic</strong>. It was written by <code>generate_sample.py</code> so the tool runs end to end. To use real records from our search-and-rescue drone build, fill the CSVs in <code>templates/</code> and point <code>ingest.py</code> at that folder. [TODO, Chris: replace with real build and flight-test records, or keep the sample and say so in the write-up.]</p>
-</blockquote>
+<main class="doc"><div class="dochead"><div class="eyebrow">Build · Data model</div><h1>Data model</h1>
+          <div class="chips"><span class="chip">1 min read</span></div></div><p>A small traceability database for a drone build line: parts, supplier batches, serials, install history, tests and NCRs. The sample data in <code>data/sample/</code> is synthetic.</p>
 <h2 id="questions-it-answers">Questions it answers</h2>
 <div class="tw"><table>
 <thead>
@@ -83,43 +80,33 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 </tr>
 <tr>
 <td><code>python trace.py where-used L-MTR-2411</code></td>
-<td>Which aircraft carry parts from this supplier lot right now?</td>
+<td>Which aircraft carry parts from this batch right now?</td>
 </tr>
 <tr>
 <td><code>python trace.py impact NCR-001</code></td>
-<td>A part failed. Which other serials from the same lot are flying, how many flights have they flown since, and is this lot worse than the others?</td>
+<td>Which other serials from the same batch are flying, and how much have they flown since?</td>
 </tr>
 <tr>
 <td><code>python trace.py bom-check SAR-003</code></td>
-<td>Does the as-built match the design BOM? Is anything installed that an NCR said to scrap or return?</td>
+<td>Is anything installed that an NCR said to scrap or return?</td>
 </tr>
 <tr>
 <td><code>python trace.py history MTR-410-0019</code></td>
-<td>Full life of one part: installs, removals, flights while installed, NCRs.</td>
+<td>Full life of one part: installs, removals, flights, NCRs</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="run-it">Run it</h2>
-<pre><code class="language-bash">python generate_sample.py      # writes data/sample/*.csv (synthetic)
-python ingest.py               # builds data/build.db
-python trace.py impact NCR-001
-python -m pytest tests         # 7 tests
+<pre><code class="language-bash">python generate_sample.py &amp;&amp; python ingest.py &amp;&amp; python trace.py impact NCR-001
+python -m pytest tests
 </code></pre>
-<p>Python 3.9+ and the standard library only (pytest for the tests).</p>
-<h2 id="what-the-sample-data-shows">What the sample data shows</h2>
-<p>The sample has planted problems so the queries have something to find:</p>
+<h2 id="what-the-sample-shows">What the sample shows</h2>
 <ol>
-<li><strong>A bad motor lot.</strong> Lot L-MTR-2411 has 4 NCRs across 8 installed motors. The other lot of the same motor has none. <code>impact NCR-001</code> lists the 7 other motors from that lot, all still flying.</li>
-<li><strong>A disposition that never happened.</strong> NCR-002 and NCR-004 were closed as return-to-vendor, but the motors are still installed. <code>bom-check</code> catches it, and it explains why MTR-410-0019 failed a second time (NCR-006).</li>
-<li><strong>Schema drift in test logs.</strong> Flight logs switched format partway through (renamed columns, MM/DD/YYYY to ISO dates, lowercase to uppercase results, a new duration column). <code>ingest.py</code> maps each known format to one table and refuses unknown ones instead of loading them half-right.</li>
+<li><strong>A bad motor batch.</strong> L-MTR-2411 has 4 NCRs in 8 installed motors; the other batch has none.</li>
+<li><strong>A disposition that never happened.</strong> NCR-002 and NCR-004 were closed as return-to-vendor, but the motors are still installed, which is why MTR-410-0019 failed again.</li>
+<li><strong>Changing test log formats.</strong> <code>ingest.py</code> maps each known format to one table and refuses unknown ones instead of loading them half-right.</li>
 </ol>
 <h2 id="design-choices">Design choices</h2>
 <ul>
-<li><strong>Genealogy is a table of install events, not a parent column on the part.</strong> A removal sets <code>removed_at</code> instead of deleting the row, so <code>--as-of</code> can rebuild any past configuration. That is what an auditor or a failure investigation needs.</li>
-<li><strong>Unknown log formats fail loudly.</strong> A silent half-load is worse than a failed load, because the metrics look fine while being wrong. (Same lesson as fixing schema drift in a cold chain SQL pipeline at FedEx.)</li>
-<li><strong>Containment is per lot, ranked by exposure.</strong> Flights flown since the NCR opened is the simplest proxy for risk you can get from build data alone.</li>
-</ul>
-<h2 id="limits">Limits</h2>
-<p>No user accounts, no e-signatures, no UI, and no ITAR controls; this is a model of the data and the queries, not a product. Lot-level rates on 8 to 9 units are directional only.</p>
-<h2 id="data-templates">Data templates</h2>
-<p><code>templates/</code> has one CSV per table with the header row only. <code>test_log_v2.csv</code> is the current log format; add rows from older formats as <code>test_log_v1.csv</code>.</p><div class="pager"><a href="prototype.html"><div class="k">← Previous</div><div class="v">Prototype</div></a><a class="next" href="dashboards.html"><div class="k">Next →</div><div class="v">Dashboards</div></a></div></main><aside class="toc"><h4>On this page</h4><a href="#questions-it-answers">Questions it answers</a><a href="#run-it">Run it</a><a href="#what-the-sample-data-shows">What the sample data shows</a><a href="#design-choices">Design choices</a><a href="#limits">Limits</a><a href="#data-templates">Data templates</a></aside></div></body></html>
+<li><strong>Install history is a table of events,</strong> so any past configuration can be rebuilt for an investigation.</li>
+<li><strong>Unknown formats fail loudly,</strong> because a silent half-load makes metrics look fine while being wrong.</li>
+</ul><div class="pager"><a href="prototype.html"><div class="k">← Previous</div><div class="v">Prototype</div></a><a class="next" href="dashboards.html"><div class="k">Next →</div><div class="v">Dashboards</div></a></div></main><aside class="toc"><h4>On this page</h4><a href="#questions-it-answers">Questions it answers</a><a href="#what-the-sample-shows">What the sample shows</a><a href="#design-choices">Design choices</a></aside></div></body></html>

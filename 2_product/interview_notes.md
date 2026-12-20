@@ -1,8 +1,6 @@
-# Discovery: conversation notes and synthesis
+# Interview notes
 
-Five conversations with people who handle hardware failures: four from summer 2026 and one from December 2026. People are identified by role and company type only.
-
-**About the quotes:** most of these conversations were written up from notes afterwards, so the quotes are **paraphrased from my notes, not verbatim**. They keep each person's meaning and wording as closely as my notes allow.
+Five conversations (four in summer 2026, one in December 2026). Quotes are paraphrased from my notes.
 
 ## Who I talked to
 
@@ -61,14 +59,10 @@ Five conversations with people who handle hardware failures: four from summer 20
 | **Membership is not exposure.** Same batch doesn't mean same failure mechanism. | 1 of 5 (#4) | Show exposure (usage since the failure) and the shared factor separately from "same lot". |
 | **Scope includes finished and shipped goods.** | 1 of 5 (#3) | Show where each unit is now: in production, in finished assemblies, shipped. |
 
-## What changed in the PRD because of this
+## What changed in the PRD
 
 1. The closure check became **verified closure**: owner, released instruction update and passing later builds, not just "the bad part is out."
 2. **"Why flagged"** evidence on every at-risk unit became a P0 requirement.
 3. **"Seen before"** (related past failures across builds) was added as P1.
 4. A **no-extra-admin** principle was added: nothing in the feature asks people to re-enter data the system already has.
 5. False-hold rate moved from a soft guardrail to one with a stated limit.
-
-## Limits
-
-Five conversations, mostly recalled from notes. All five described the same two problems (slow scoping and fixes that did not stick), which is a strong signal, but the counts are small and the people were not chosen at random.

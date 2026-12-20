@@ -21,7 +21,7 @@ Every document is also published as a styled page in [`docs/`](docs/index.html) 
 |---|---|
 | [**Working prototype**](4_containment_prototype/README.md) | Pick any NCR. A common-factor check decides whether a supplier lot or a config version explains the failures and scopes containment to match. A ranked at-risk list says why each unit is flagged; "seen before" links earlier failures; verified closure won't let an NCR close until the fix is implemented and re-tested; recurrences are flagged. Every action logs product events. |
 | [**Discovery notes**](2_product/interview_notes.md) | Five conversations, synthesis, and what changed in the PRD because of them |
-| [**PRD**](2_product/prd.md) | Problem, users, user stories, P0 to P2 requirements with acceptance criteria, metrics with guardrails, rollout, risks |
+| [**PRD**](2_product/prd.md) | Problem, users, P0 to P2 requirements with acceptance criteria, metrics with guardrails, rollout, risks |
 | [**Usage funnel**](3_quality_dashboard/usage_funnel.html) | How I'd measure the launch: funnel from NCR opened to decision, adoption by customer, north-star metric before and after |
 | [**Interview guide**](2_product/interview_guide.md) | The 14 questions I asked in each conversation |
 | [**Competitive scan**](2_product/competitive_scan.md) | How Tulip, Siemens Opcenter, Arena and spreadsheets handle containment, and where the opening is |

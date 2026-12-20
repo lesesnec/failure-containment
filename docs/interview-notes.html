@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Discovery: conversation notes and synthesis · Failure containment</title><style>
+<title>Interview notes · Failure containment</title><style>
 :root{--red:#d92d20;--orange:#f08c00;--green:#12a05c;--gray:#c4c4bf;color-scheme:light;--bg:#f6f6f4;--surface:#fff;--surface-2:#fafaf9;--text:#191919;--muted:#626262;--border:#e4e4e1;
 --accent:#1f6fd1;--accent-bg:#eaf2fd;--warn:#a6450a;--warn-bg:#fff4e5;--crit:#b42318;--crit-bg:#fef3f2;--ok:#027a48;--ok-bg:#ecfdf3}
 @media (prefers-color-scheme:dark){:root{--red:#f97066;--orange:#f5a35c;--green:#4ed39a;--gray:#5c5c5c;color-scheme:dark;--bg:#121212;--surface:#1c1c1c;--surface-2:#222;--text:#efefef;--muted:#a3a3a3;--border:#323232;
@@ -63,9 +63,8 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <header class="topbar"><a class="brand" href="../index.html">Failure containment<span>A product case study</span></a><span class="grow"></span>
 <nav><a href="../index.html">Overview</a><a href="index.html" class="on">Documents</a><a href="../4_containment_prototype/containment_app.html">Prototype</a></nav></header>
 <div class="shell"><nav class="side" aria-label="Documents"><h4><a href="index.html" style="padding:0;display:inline;color:inherit">All documents</a></h4><h4>Discovery</h4><a href="interview-notes.html" class="on">Interview notes</a><a href="interview-guide.html" class="">Interview guide</a><h4>Product</h4><a href="prd.html" class="">PRD</a><a href="competitive-scan.html" class="">Competitive scan</a><h4>Build</h4><a href="prototype.html" class="">Prototype</a><a href="data-model.html" class="">Data model</a><a href="dashboards.html" class="">Dashboards</a></nav>
-<main class="doc"><div class="dochead"><div class="eyebrow">Discovery · Research notes</div><h1>Discovery: conversation notes and synthesis</h1>
-          <div class="chips"><span class="chip">6 min read</span></div></div><p>Five conversations with people who handle hardware failures: four from summer 2026 and one from December 2026. People are identified by role and company type only.</p>
-<p><strong>About the quotes:</strong> most of these conversations were written up from notes afterwards, so the quotes are <strong>paraphrased from my notes, not verbatim</strong>. They keep each person's meaning and wording as closely as my notes allow.</p>
+<main class="doc"><div class="dochead"><div class="eyebrow">Discovery · Research notes</div><h1>Interview notes</h1>
+          <div class="chips"><span class="chip">5 min read</span></div></div><p>Five conversations (four in summer 2026, one in December 2026). Quotes are paraphrased from my notes.</p>
 <h2 id="who-i-talked-to">Who I talked to</h2>
 <div class="tw"><table>
 <thead>
@@ -196,13 +195,11 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 </tr>
 </tbody>
 </table></div>
-<h2 id="what-changed-in-the-prd-because-of-this">What changed in the PRD because of this</h2>
+<h2 id="what-changed-in-the-prd">What changed in the PRD</h2>
 <ol>
 <li>The closure check became <strong>verified closure</strong>: owner, released instruction update and passing later builds, not just "the bad part is out."</li>
 <li><strong>"Why flagged"</strong> evidence on every at-risk unit became a P0 requirement.</li>
 <li><strong>"Seen before"</strong> (related past failures across builds) was added as P1.</li>
 <li>A <strong>no-extra-admin</strong> principle was added: nothing in the feature asks people to re-enter data the system already has.</li>
 <li>False-hold rate moved from a soft guardrail to one with a stated limit.</li>
-</ol>
-<h2 id="limits">Limits</h2>
-<p>Five conversations, mostly recalled from notes. All five described the same two problems (slow scoping and fixes that did not stick), which is a strong signal, but the counts are small and the people were not chosen at random.</p><div class="pager"><a class="next" href="interview-guide.html"><div class="k">Next →</div><div class="v">Interview guide</div></a></div></main><aside class="toc"><h4>On this page</h4><a href="#who-i-talked-to">Who I talked to</a><a href="#what-each-person-said">What each person said</a><a href="#synthesis">Synthesis</a><a href="#what-changed-in-the-prd-because-of-this">What changed in the PRD because of this</a><a href="#limits">Limits</a></aside></div></body></html>
+</ol><div class="pager"><a class="next" href="interview-guide.html"><div class="k">Next →</div><div class="v">Interview guide</div></a></div></main><aside class="toc"><h4>On this page</h4><a href="#who-i-talked-to">Who I talked to</a><a href="#what-each-person-said">What each person said</a><a href="#synthesis">Synthesis</a><a href="#what-changed-in-the-prd">What changed in the PRD</a></aside></div></body></html>

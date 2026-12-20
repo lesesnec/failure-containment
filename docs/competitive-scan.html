@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Competitive scan: failure containment in manufacturing software · Failure containment</title><style>
+<title>Competitive scan · Failure containment</title><style>
 :root{--red:#d92d20;--orange:#f08c00;--green:#12a05c;--gray:#c4c4bf;color-scheme:light;--bg:#f6f6f4;--surface:#fff;--surface-2:#fafaf9;--text:#191919;--muted:#626262;--border:#e4e4e1;
 --accent:#1f6fd1;--accent-bg:#eaf2fd;--warn:#a6450a;--warn-bg:#fff4e5;--crit:#b42318;--crit-bg:#fef3f2;--ok:#027a48;--ok-bg:#ecfdf3}
 @media (prefers-color-scheme:dark){:root{--red:#f97066;--orange:#f5a35c;--green:#4ed39a;--gray:#5c5c5c;color-scheme:dark;--bg:#121212;--surface:#1c1c1c;--surface-2:#222;--text:#efefef;--muted:#a3a3a3;--border:#323232;
@@ -63,9 +63,8 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <header class="topbar"><a class="brand" href="../index.html">Failure containment<span>A product case study</span></a><span class="grow"></span>
 <nav><a href="../index.html">Overview</a><a href="index.html" class="on">Documents</a><a href="../4_containment_prototype/containment_app.html">Prototype</a></nav></header>
 <div class="shell wide"><nav class="side" aria-label="Documents"><h4><a href="index.html" style="padding:0;display:inline;color:inherit">All documents</a></h4><h4>Discovery</h4><a href="interview-notes.html" class="">Interview notes</a><a href="interview-guide.html" class="">Interview guide</a><h4>Product</h4><a href="prd.html" class="">PRD</a><a href="competitive-scan.html" class="on">Competitive scan</a><h4>Build</h4><a href="prototype.html" class="">Prototype</a><a href="data-model.html" class="">Data model</a><a href="dashboards.html" class="">Dashboards</a></nav>
-<main class="doc"><div class="dochead"><div class="eyebrow">Product · Market research</div><h1>Competitive scan: failure containment in manufacturing software</h1>
-          <div class="chips"><span class="chip">Christiane Lesesne</span><span class="chip">December 2026</span><span class="chip">2 min read</span></div><p class="hnote">From vendors&#x27; public pages. &quot;Not stated&quot; means I could not find it publicly, not that the product lacks it.</p></div><p>The question: <strong>when a part fails, which tool tells you what else is at risk, and makes sure the fix happens?</strong></p>
-<div class="tw"><table>
+<main class="doc"><div class="dochead"><div class="eyebrow">Product · Market research</div><h1>Competitive scan</h1>
+          <div class="chips"><span class="chip">1 min read</span></div></div><div class="tw"><table>
 <thead>
 <tr>
 <th></th>
@@ -134,12 +133,11 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 </tr>
 </tbody>
 </table></div><div class="key"><span style="--c:var(--green)">Yes</span><span style="--c:var(--red)">No</span><span style="--c:var(--gray)">Not stated publicly</span></div>
-<h2 id="what-this-means-for-a-containment-product">What this means for a containment product</h2>
+<p>"Not stated" means I couldn't find it on the vendor's public pages.</p>
+<h2 id="takeaways">Takeaways</h2>
 <ol>
-<li><strong>Enterprise tools already sell containment.</strong> Siemens names containment and affected-WIP search directly. The opening is giving fast-moving hardware teams the same thing without an enterprise rollout.</li>
-<li><strong>Build-your-own platforms leave the logic to the customer.</strong> A built-in workflow that works on day one is the pitch against Tulip-style tools.</li>
-<li><strong>PLM/QMS owns the design record; containment needs the as-built record.</strong> Containment belongs where serials, installs and test results live, with a link back to the engineering change.</li>
-<li><strong>The real competitor for startups is the spreadsheet.</strong> The feature has to be faster than filtering a sheet by lot number, and add no admin, or it won't get used. That matches what I heard in <a href="interview-notes.html">discovery</a>.</li>
-<li><strong>Nobody I looked at leads with explainability or verified closure.</strong> Those were the two things the people I spoke with cared about most.</li>
+<li><strong>Enterprise tools already sell containment.</strong> The opening is giving fast-moving hardware teams the same thing without an enterprise rollout.</li>
+<li><strong>The real competitor for startups is the spreadsheet.</strong> The feature has to be faster than filtering a sheet by batch number.</li>
+<li><strong>Nobody leads with showing why a unit is flagged or verifying the fix.</strong> Those were the two things people cared about most in my interviews.</li>
 </ol>
 <p>Sources: <a href="https://tulip.co/use-case/genealogy-and-traceability/">Tulip genealogy and traceability</a>, <a href="https://tulip.co/quality/non-conformance-management/">Tulip nonconformance</a>, <a href="https://www.siemens.com/en-us/technology/nonconformance-management/">Siemens nonconformance management</a>, <a href="https://www.arenasolutions.com/solution-brief/qms/">Arena QMS</a>.</p><div class="pager"><a href="prd.html"><div class="k">← Previous</div><div class="v">PRD</div></a><a class="next" href="prototype.html"><div class="k">Next →</div><div class="v">Prototype</div></a></div></main><aside class="toc"></aside></div></body></html>

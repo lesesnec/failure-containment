@@ -1,8 +1,4 @@
-# Competitive scan: failure containment in manufacturing software
-
-*Christiane Lesesne · December 2026 · From vendors' public pages. "Not stated" means I could not find it publicly, not that the product lacks it.*
-
-The question: **when a part fails, which tool tells you what else is at risk, and makes sure the fix happens?**
+# Competitive scan
 
 | | Tulip | Siemens Opcenter | Arena (PTC) | Spreadsheets + Jira |
 |---|---|---|---|---|
@@ -15,12 +11,12 @@ The question: **when a part fails, which tool tells you what else is at risk, an
 | Setup effort | Low per app; the customer builds the logic | High; enterprise rollout | Medium | None |
 | Best fit | Teams that want to build their own workflows | Large, stable, high-volume lines | Engineering-led change control | Before the first real customer |
 
-## What this means for a containment product
+"Not stated" means I couldn't find it on the vendor's public pages.
 
-1. **Enterprise tools already sell containment.** Siemens names containment and affected-WIP search directly. The opening is giving fast-moving hardware teams the same thing without an enterprise rollout.
-2. **Build-your-own platforms leave the logic to the customer.** A built-in workflow that works on day one is the pitch against Tulip-style tools.
-3. **PLM/QMS owns the design record; containment needs the as-built record.** Containment belongs where serials, installs and test results live, with a link back to the engineering change.
-4. **The real competitor for startups is the spreadsheet.** The feature has to be faster than filtering a sheet by lot number, and add no admin, or it won't get used. That matches what I heard in [discovery](interview_notes.md).
-5. **Nobody I looked at leads with explainability or verified closure.** Those were the two things the people I spoke with cared about most.
+## Takeaways
+
+1. **Enterprise tools already sell containment.** The opening is giving fast-moving hardware teams the same thing without an enterprise rollout.
+2. **The real competitor for startups is the spreadsheet.** The feature has to be faster than filtering a sheet by batch number.
+3. **Nobody leads with showing why a unit is flagged or verifying the fix.** Those were the two things people cared about most in my interviews.
 
 Sources: [Tulip genealogy and traceability](https://tulip.co/use-case/genealogy-and-traceability/), [Tulip nonconformance](https://tulip.co/quality/non-conformance-management/), [Siemens nonconformance management](https://www.siemens.com/en-us/technology/nonconformance-management/), [Arena QMS](https://www.arenasolutions.com/solution-brief/qms/).

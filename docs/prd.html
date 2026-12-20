@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PRD: Containment and verified closure for nonconformances · Failure containment</title><style>
+<title>PRD: Containment and verified closure · Failure containment</title><style>
 :root{--red:#d92d20;--orange:#f08c00;--green:#12a05c;--gray:#c4c4bf;color-scheme:light;--bg:#f6f6f4;--surface:#fff;--surface-2:#fafaf9;--text:#191919;--muted:#626262;--border:#e4e4e1;
 --accent:#1f6fd1;--accent-bg:#eaf2fd;--warn:#a6450a;--warn-bg:#fff4e5;--crit:#b42318;--crit-bg:#fef3f2;--ok:#027a48;--ok-bg:#ecfdf3}
 @media (prefers-color-scheme:dark){:root{--red:#f97066;--orange:#f5a35c;--green:#4ed39a;--gray:#5c5c5c;color-scheme:dark;--bg:#121212;--surface:#1c1c1c;--surface-2:#222;--text:#efefef;--muted:#a3a3a3;--border:#323232;
@@ -63,55 +63,27 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <header class="topbar"><a class="brand" href="../index.html">Failure containment<span>A product case study</span></a><span class="grow"></span>
 <nav><a href="../index.html">Overview</a><a href="index.html" class="on">Documents</a><a href="../4_containment_prototype/containment_app.html">Prototype</a></nav></header>
 <div class="shell"><nav class="side" aria-label="Documents"><h4><a href="index.html" style="padding:0;display:inline;color:inherit">All documents</a></h4><h4>Discovery</h4><a href="interview-notes.html" class="">Interview notes</a><a href="interview-guide.html" class="">Interview guide</a><h4>Product</h4><a href="prd.html" class="on">PRD</a><a href="competitive-scan.html" class="">Competitive scan</a><h4>Build</h4><a href="prototype.html" class="">Prototype</a><a href="data-model.html" class="">Data model</a><a href="dashboards.html" class="">Dashboards</a></nav>
-<main class="doc"><div class="dochead"><div class="eyebrow">Product · Product requirements</div><h1>PRD: Containment and verified closure for nonconformances</h1>
-          <div class="chips"><span class="chip">Christiane Lesesne</span><span class="chip">December 2026</span><span class="chip">Status: draft for discussion</span><span class="chip">8 min read</span></div><p class="hnote">Concept work for hardware manufacturing software (MES / quality systems)</p></div><div class="tw"><table class="kv"><thead><tr><th></th><th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Problem owner</td>
-<td>Quality engineers at hardware companies</td>
-</tr>
-<tr>
-<td>Related</td>
-<td><a href="prototype.html">Working prototype</a> · <a href="interview-notes.html">Discovery notes</a> · <a href="competitive-scan.html">Competitive scan</a> · <a href="data-model.html">Data model</a> · <a href="dashboards.html">Usage funnel</a></td>
-</tr>
-<tr>
-<td>Evidence status</td>
-<td>5 discovery conversations (aerospace, drone, EV, satellite, electronics). Not yet validated with a prototype in front of users.</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="1-problem">1. Problem</h2>
-<p>When a part fails, writing the nonconformance report (NCR) takes minutes. Two things after that are slow and risky:</p>
+<main class="doc"><div class="dochead"><div class="eyebrow">Product · Product requirements</div><h1>PRD: Containment and verified closure</h1>
+          <div class="chips"><span class="chip">4 min read</span></div></div><h2 id="1-problem">1. Problem</h2>
+<p>When a part fails, writing the nonconformance report (NCR) takes minutes. Two things after that are slow:</p>
 <ol>
-<li><strong>Scoping: finding everything connected to the failure.</strong> Which other units share the supplier delivery, revision, config or process step, where they are now, and whether they were actually exposed. All five people I spoke with did this by hand across scattered systems. It took <strong>between most of a shift and several days</strong>.</li>
-<li><strong>Closure: making sure the fix actually happened.</strong> All five had seen a "closed" problem come back. Not because the root cause was wrong, but because the fix was never implemented, the work instruction was never released, the next shift was never told, or nobody checked later builds.</li>
+<li><strong>Scoping.</strong> Finding every other unit that shares the batch, config or process step, where it is now, and whether it was exposed. All five people I spoke with did this by hand. It took <strong>most of a shift to several days</strong>.</li>
+<li><strong>Closure.</strong> All five had seen a "closed" problem come back because the fix was never implemented, released or checked on later builds.</li>
 </ol>
-<blockquote>
-<p>"The difficult part wasn't identifying the failed actuator. It was finding everything connected to it." (quality engineer, aerospace)</p>
-<p>"A problem isn't closed just because someone writes down the root cause. The corrective action needs implementing, someone needs to verify it worked, and we need evidence." (same person)</p>
-</blockquote>
-<p><em>Quotes are paraphrased from my conversation notes. Full notes and synthesis: <a href="interview-notes.html">Interview notes</a>.</em></p>
-<div class="label">Evidence</div>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Finding</th>
+<th>Finding from <a href="interview-notes.html">interviews</a></th>
 <th>Count</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Scoping took hours to days (2 days, most of a day, most of a shift, several days, a couple of days)</td>
+<td>Scoping took hours to days</td>
 <td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>5 of 5</span></td>
 </tr>
 <tr>
-<td>The data existed but was spread across NCR systems, test databases, Jira, spreadsheets, Teams, drawings</td>
-<td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>5 of 5</span></td>
-</tr>
-<tr>
-<td>A "closed" problem came back because the fix wasn't implemented, released or verified</td>
+<td>A "closed" problem came back</td>
 <td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>5 of 5</span></td>
 </tr>
 <tr>
@@ -119,12 +91,8 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>4 of 5</span></td>
 </tr>
 <tr>
-<td>The cause was not the lot (firmware suspected, assembly station, setup problem)</td>
+<td>The cause was not the batch (firmware, assembly station, setup)</td>
 <td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>3 of 5</span></td>
-</tr>
-<tr>
-<td>Wanted "have we seen this before?" without relying on memory</td>
-<td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span>2 of 5</span></td>
 </tr>
 <tr>
 <td>Rejected anything that adds admin or another alert list</td>
@@ -132,12 +100,11 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 </tr>
 </tbody>
 </table></div>
-<p>In the <a href="competitive-scan.html">competitive scan</a>, enterprise MES suites offer containment, but none of the tools I looked at leads with showing why a unit is flagged or with verifying the fix on later builds.</p>
-<h2 id="2-principles-from-discovery">2. Principles from discovery</h2>
+<h2 id="2-principles">2. Principles</h2>
 <ol>
-<li><strong>Show the working.</strong> Every flagged unit says why it was flagged. Suggestions show their reasoning, and a person makes the decision. ("I need to be able to defend that decision." "We have to retain engineering authority.")</li>
-<li><strong>No extra admin.</strong> Use the build records the system already has. Nothing asks people to enter the same information twice. ("If it creates more admin, people won't use it.")</li>
-<li><strong>Not another alert list.</strong> The work lives on the NCR and lands in existing task queues. Notifications go only to people who own a task.</li>
+<li><strong>Show the working.</strong> Every flagged unit says why. A person makes the decision.</li>
+<li><strong>No extra admin.</strong> Use the records the system already has.</li>
+<li><strong>No new alert list.</strong> The work lives on the NCR.</li>
 <li><strong>False alarms cost money.</strong> Rank and explain instead of flagging everything.</li>
 </ol>
 <h2 id="3-users">3. Users</h2>
@@ -146,60 +113,34 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <tr>
 <th>User</th>
 <th>Need</th>
-<th>Today</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Quality engineer (primary)</strong></td>
 <td>Scope a failure in hours and defend the decision</td>
-<td>Cross-references NCR system, test data, build records and supplier records by hand</td>
 </tr>
 <tr>
-<td>Manufacturing / production engineer</td>
-<td>Know what's in production, in finished assemblies and shipped; keep the line moving</td>
-<td>Reconciles production, supplier and serial records (EV: most of a shift)</td>
+<td>Manufacturing engineer</td>
+<td>Know what's in production, in finished assemblies and shipped</td>
 </tr>
 <tr>
-<td>Test engineer / technician</td>
-<td>Know immediately when a failure on one unit affects another; build to the current instruction</td>
-<td>Relies on someone remembering; old instructions get used</td>
-</tr>
-<tr>
-<td>Operations lead</td>
-<td>Close the handover between engineering, quality and production</td>
-<td>Information spread across people and systems</td>
+<td>Test engineer</td>
+<td>Know right away when a failure on one unit affects another</td>
 </tr>
 <tr>
 <td>Auditor / customer</td>
 <td>See what was contained, why, and proof the fix worked</td>
-<td>Reconstructs it from notes</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="4-goals-and-non-goals">4. Goals and non-goals</h2>
 <p><strong>Goals</strong>
-1. Cut the time from NCR opened to containment decision from days to hours.
-2. An NCR closes only when the fix is implemented and verified, with evidence.
-3. Every containment and closure decision is explainable and auditable.</p>
-<p><strong>Non-goals for v1</strong>
-- Automated root cause analysis
-- Holding parts automatically without a person approving
-- Notifying suppliers
-- Pooling data across customers</p>
-<h2 id="5-user-stories">5. User stories</h2>
-<p><strong>Scoping</strong>
-1. As a quality engineer, when I attach a failed serial to an NCR, I see every unit that shares its lot, where each one is now, and how much it has been used since the failure, so I can decide what to contain.
-2. As a quality engineer, I see <strong>why</strong> each unit is on the list (shared lot and delivery date, install date, usage since the failure), so I can defend the decision.
-3. As a quality engineer, I see whether one lot, config or process explains all failures of this kind, and the list switches to that scope, so I don't pull good parts for a firmware problem.
-4. As a test engineer, I see past NCRs with the same failure mode or part, so I don't rely on someone remembering.
-5. As a quality engineer, I create inspect or hold tasks in one step, or record "no action" with a reason.</p>
-<p><strong>Closure</strong>
-6. As a quality lead, I cannot close an NCR while its scrap or return-to-vendor part is still installed.
-7. As a quality lead, I cannot close an NCR whose corrective action has no owner, no evidence of implementation (for example a released instruction revision), or not enough passing builds or tests since the fix, unless I override with a reason.
-8. As an operations lead, if the same failure comes back on the same part after closure, the old NCR is flagged as "recurred" so we learn the fix didn't hold.
-9. As an auditor, I see for any NCR what was checked, what was decided, by whom, with what evidence.</p>
-<h2 id="6-requirements">6. Requirements</h2>
+1. Cut time from NCR opened to containment decision from days to hours.
+2. An NCR closes only when the fix is implemented and verified.
+3. Every decision is explainable and auditable.</p>
+<p><strong>Not in v1:</strong> automated root cause, automatic holds, supplier notifications, pooling data across customers.</p>
+<h2 id="5-requirements">5. Requirements</h2>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -214,79 +155,77 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <td>R1</td>
 <td><span class="pri p0">P0</span></td>
 <td>At-risk list</td>
-<td>For an NCR with a failed serial that has a lot: every other serial from the lot, where it is now (unit, stock, and later in production / shipped), and usage since the NCR opened, counted only while installed. Under 2 s for lots up to 500 serials.</td>
+<td>Every other serial from the batch, where it is now, and usage since the NCR opened (counted only while installed). Under 2 s for batches up to 500 serials.</td>
 </tr>
 <tr>
 <td>R2</td>
 <td><span class="pri p0">P0</span></td>
 <td><strong>Why flagged</strong></td>
-<td>Every row states the shared factor and its evidence (lot and received date, install date and parent unit, usage since failure). Every suggestion states its reasoning.</td>
+<td>Every row states the shared factor and its evidence. Every suggestion states its reasoning.</td>
 </tr>
 <tr>
 <td>R3</td>
 <td><span class="pri p0">P0</span></td>
 <td><strong>Verified closure</strong></td>
-<td>Close is blocked until: (a) scrap or RTV parts are no longer installed; (b) the corrective action has an owner and evidence of implementation (released instruction revision or note); (c) at least N passing tests or builds of the affected units or process after the fix (N per customer, default 2). Override needs a reason and is logged.</td>
+<td>Close is blocked until (a) scrap or return-to-vendor parts are no longer installed, (b) the fix has an owner and evidence, and (c) at least N passing tests after the fix (default 2). Override needs a logged reason.</td>
 </tr>
 <tr>
 <td>R4</td>
 <td><span class="pri p0">P0</span></td>
-<td>Record the containment decision</td>
-<td>Each NCR records tasks created, no action (with reason), or not applicable. The timestamp is the north-star end point.</td>
+<td>Record the decision</td>
+<td>Each NCR records tasks created, or no action with a reason. The timestamp is the north-star end point.</td>
 </tr>
 <tr>
 <td>R5</td>
 <td><span class="pri p1">P1</span></td>
 <td>Common-factor check</td>
-<td>For all NCRs with the same failure mode, show whether one lot or one config explains them and default the scope to it. Later: process step and assembly station.</td>
+<td>Show whether one batch or one config explains all NCRs with this failure mode, and default the scope to it.</td>
 </tr>
 <tr>
 <td>R6</td>
 <td><span class="pri p1">P1</span></td>
 <td>Seen before</td>
-<td>Past NCRs with the same failure mode or part across builds, with their root cause and whether the fix held.</td>
+<td>Past NCRs with the same failure mode or part, their root cause, and whether the fix held.</td>
 </tr>
 <tr>
 <td>R7</td>
 <td><span class="pri p1">P1</span></td>
 <td>Recurrence flag</td>
-<td>If the same failure mode recurs on the same part or lot after an NCR closed, flag the closed NCR as "recurred" and link the new one.</td>
+<td>If the failure recurs on the same part or batch after closure, flag the closed NCR.</td>
 </tr>
 <tr>
 <td>R8</td>
 <td><span class="pri p1">P1</span></td>
 <td>Tasks</td>
-<td>Inspect, hold and swap tasks land in existing work queues, linked to the NCR. Held serials show as held everywhere.</td>
+<td>Inspect and hold tasks land in existing work queues, linked to the NCR.</td>
 </tr>
 <tr>
 <td>R9</td>
 <td><span class="pri p1">P1</span></td>
-<td>Lot comparison</td>
-<td>NCRs per installed unit for this lot vs. other lots of the part, with small-sample labels.</td>
+<td>Batch comparison</td>
+<td>NCRs per installed unit for this batch vs. others, with small-sample labels.</td>
 </tr>
 <tr>
 <td>R10</td>
 <td><span class="pri p1">P1</span></td>
 <td>Incomplete-record warning</td>
-<td>If units in the lot have no serial or install record, say how many.</td>
+<td>Say how many units in the batch have no serial or install record.</td>
 </tr>
 <tr>
 <td>R11</td>
 <td><span class="pri p1">P1</span></td>
-<td>Customer-defined usage and status</td>
-<td>Admin chooses the usage measure (flights, cycles, hours) and the statuses that count (in production, finished assembly, shipped).</td>
+<td>Customer-defined usage</td>
+<td>Admin picks the usage measure (flights, cycles, hours) and which statuses count.</td>
 </tr>
 <tr>
 <td>R12</td>
 <td><span class="pri p2">P2</span></td>
 <td>AI draft</td>
-<td>An AI assistant drafts the containment list and closure evidence; a person approves.</td>
+<td>AI drafts the containment list and closure evidence; a person approves.</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="7-design">7. Design</h2>
-<p>The <a href="prototype.html">working prototype</a> implements R1 to R10 on the drone build data. Everything sits on the NCR page: the containment panel beside it, and the closure checklist next to the Close button, because that is where the mistake happens.</p>
-<h2 id="8-success-metrics">8. Success metrics</h2>
+<h2 id="6-success-metrics">6. Success metrics</h2>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -299,49 +238,43 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <tr>
 <td>North star</td>
 <td>Median hours from NCR opened to containment decision</td>
-<td>Discovery baseline is roughly one to several working days. Target: same working day.</td>
+<td>Same working day (baseline: one to several days)</td>
 </tr>
 <tr>
 <td>Outcome</td>
-<td>Recurred NCRs (same failure on same part or lot within 90 days of closure)</td>
-<td>Down 50% from baseline</td>
+<td>NCRs that recur within 90 days of closure</td>
+<td>Down 50%</td>
 </tr>
 <tr>
 <td>Outcome</td>
-<td>Closures with all verification evidence present, without override</td>
+<td>Closures with full evidence, no override</td>
 <td>Over 80%</td>
 </tr>
 <tr>
-<td>Adoption</td>
-<td>Share of eligible NCRs where the panel is opened; share with a recorded decision</td>
-<td>Set after 4 weeks</td>
-</tr>
-<tr>
 <td>Guardrail</td>
-<td>Held units released with no defect found (false holds)</td>
-<td>Under 30%; above that, ranking or scope is wrong</td>
+<td>Held units released with no defect found</td>
+<td>Under 30%</td>
 </tr>
 <tr>
 <td>Guardrail</td>
 <td>Median NCR open-to-close time</td>
-<td>Up no more than 20% (verified closure will add some time; that's the point, within limits)</td>
+<td>Up no more than 20%</td>
 </tr>
 <tr>
 <td>Guardrail</td>
 <td>Closure override rate</td>
-<td>Over 20% means the rule doesn't fit how people work; review</td>
+<td>Under 20%</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Events logged</strong> (the prototype logs these and exports them in the <a href="dashboards.html">usage funnel</a>'s CSV format): <code>ncr_viewed</code>, <code>containment_panel_viewed</code>, <code>containment_scope_changed</code>, <code>containment_task_created</code>, <code>containment_no_action</code>, <code>corrective_action_recorded</code>, <code>verification_test_recorded</code>, <code>close_blocked</code>, <code>close_override</code>, <code>ncr_closed</code>.</p>
-<h2 id="9-rollout">9. Rollout</h2>
+<h2 id="7-rollout">7. Rollout</h2>
 <ol>
-<li><strong>Verified closure first</strong> (R3, R7). All five conversations raised it, it needs the least new data, and it starts logging closure evidence.</li>
-<li><strong>At-risk list with "why flagged" behind a flag</strong> (R1, R2, R4, R5, R10) for 2 or 3 design-partner customers with good as-built records.</li>
-<li><strong>Read the funnel after 4 weeks.</strong> If people view the panel but don't act, the list is too long or not trusted: fix ranking and evidence before adding more.</li>
+<li><strong>Verified closure first</strong> (R3, R7). Raised in all five interviews and needs the least new data.</li>
+<li><strong>At-risk list behind a flag</strong> (R1, R2, R4, R5, R10) with 2 or 3 design partners who have good as-built records.</li>
+<li><strong>Read the usage funnel after 4 weeks.</strong> If people view the panel but don't act, fix ranking before adding more.</li>
 <li><strong>General availability</strong>, then R6, R11, R12.</li>
 </ol>
-<h2 id="10-risks">10. Risks</h2>
+<h2 id="8-risks">8. Risks</h2>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -355,27 +288,23 @@ footer{color:var(--muted);font-size:13px;margin-top:28px}
 <td>R10 says what's missing; pilot with customers who have good data</td>
 </tr>
 <tr>
-<td>Verified closure feels like extra admin</td>
-<td>Fill evidence automatically from existing records (instruction revisions, later test results); typed evidence is the fallback, not the default</td>
+<td>Verified closure feels like admin</td>
+<td>Fill evidence from existing records; typing is the fallback</td>
 </tr>
 <tr>
-<td>Long lists that nobody acts on</td>
-<td>Rank by exposure, show why, allow "no action" with reason</td>
+<td>Long lists nobody acts on</td>
+<td>Rank by exposure, show why, allow "no action" with a reason</td>
 </tr>
 <tr>
 <td>False holds stop production</td>
-<td>Guardrail metric; suggestions need approval</td>
-</tr>
-<tr>
-<td>Existing tools already do part of this</td>
-<td>Integrate with the MES or QMS a team already uses instead of replacing it; lead with verified closure and evidence, where the scan found gaps</td>
+<td>Guardrail metric; a person approves every hold</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="11-open-questions">11. Open questions</h2>
+<h2 id="9-open-questions">9. Open questions</h2>
 <ol>
-<li>What share of NCRs involve a purchased part with a lot number, versus a process or config cause?</li>
-<li>How do customers record corrective action implementation today, and can the system fill the evidence from instruction revisions automatically?</li>
-<li>What N (passing builds or tests) do customers accept as "verified"? Answers ranged from "a few later builds" to "several production runs".</li>
-<li>Who is allowed to place a hold, and does that differ by customer?</li>
-</ol><div class="pager"><a href="interview-guide.html"><div class="k">← Previous</div><div class="v">Interview guide</div></a><a class="next" href="competitive-scan.html"><div class="k">Next →</div><div class="v">Competitive scan</div></a></div></main><aside class="toc"><h4>On this page</h4><a href="#1-problem">1. Problem</a><a href="#2-principles-from-discovery">2. Principles from discovery</a><a href="#3-users">3. Users</a><a href="#4-goals-and-non-goals">4. Goals and non-goals</a><a href="#5-user-stories">5. User stories</a><a href="#6-requirements">6. Requirements</a><a href="#7-design">7. Design</a><a href="#8-success-metrics">8. Success metrics</a><a href="#9-rollout">9. Rollout</a><a href="#10-risks">10. Risks</a><a href="#11-open-questions">11. Open questions</a></aside></div></body></html>
+<li>What share of NCRs involve a purchased part with a batch number, versus a process or config cause?</li>
+<li>Can fix evidence be filled automatically from work instruction revisions?</li>
+<li>How many passing tests do customers accept as "verified"?</li>
+<li>Who is allowed to place a hold?</li>
+</ol><div class="pager"><a href="interview-guide.html"><div class="k">← Previous</div><div class="v">Interview guide</div></a><a class="next" href="competitive-scan.html"><div class="k">Next →</div><div class="v">Competitive scan</div></a></div></main><aside class="toc"><h4>On this page</h4><a href="#1-problem">1. Problem</a><a href="#2-principles">2. Principles</a><a href="#3-users">3. Users</a><a href="#4-goals-and-non-goals">4. Goals and non-goals</a><a href="#5-requirements">5. Requirements</a><a href="#6-success-metrics">6. Success metrics</a><a href="#7-rollout">7. Rollout</a><a href="#8-risks">8. Risks</a><a href="#9-open-questions">9. Open questions</a></aside></div></body></html>
