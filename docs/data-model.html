@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAS build traceability tool · Failure containment</title><style>
+:root{--red:#d92d20;--orange:#f08c00;--green:#12a05c;--gray:#c4c4bf;color-scheme:light;--bg:#f6f6f4;--surface:#fff;--surface-2:#fafaf9;--text:#191919;--muted:#626262;--border:#e4e4e1;
+--accent:#1f6fd1;--accent-bg:#eaf2fd;--warn:#a6450a;--warn-bg:#fff4e5;--crit:#b42318;--crit-bg:#fef3f2;--ok:#027a48;--ok-bg:#ecfdf3}
+@media (prefers-color-scheme:dark){:root{--red:#f97066;--orange:#f5a35c;--green:#4ed39a;--gray:#5c5c5c;color-scheme:dark;--bg:#121212;--surface:#1c1c1c;--surface-2:#222;--text:#efefef;--muted:#a3a3a3;--border:#323232;
+--accent:#4d9af0;--accent-bg:#16273d;--warn:#f5a35c;--warn-bg:#3a2612;--crit:#f97066;--crit-bg:#3b1715;--ok:#4ed39a;--ok-bg:#10301f}}
+*{box-sizing:border-box}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:12px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;font-size:16px;color:var(--text);text-decoration:none}.brand span{color:var(--muted);font-weight:400;margin-left:8px;font-size:14px}
+.grow{flex:1}.topbar nav{display:flex;gap:18px;font-size:14px}.topbar nav a{text-decoration:none;color:var(--muted)}.topbar nav a.on,.topbar nav a:hover{color:var(--text)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr) 210px;gap:36px;max-width:1320px;margin:0 auto;padding:28px 28px 80px}
+.shell.wide{grid-template-columns:230px minmax(0,1fr)}.shell.wide .toc{display:none}
+@media (max-width:1100px){.shell{grid-template-columns:210px minmax(0,1fr)}.toc{display:none}}
+@media (max-width:760px){.shell{grid-template-columns:1fr}.side{display:none}}
+.side,.toc{position:sticky;top:76px;align-self:start;font-size:14px}
+.side h4,.toc h4{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}.side h4:first-child,.toc h4:first-child{margin-top:4px}
+.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--text);text-decoration:none;margin:1px 0}.side a:hover{background:var(--surface)}
+.side a.on{background:var(--accent-bg);color:var(--accent);font-weight:600}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}.toc a:hover{color:var(--text);border-left-color:var(--accent)}
+.doc{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 52px 48px;min-width:0}
+@media (max-width:760px){.doc{padding:24px 20px}}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.doc h1{font-size:34px;line-height:1.15;margin:6px 0 12px;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.chip{font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:99px;padding:2px 10px}
+.dochead{border-bottom:1px solid var(--border);padding-bottom:22px;margin-bottom:8px}
+.hnote{font-size:14px;color:var(--muted);margin:10px 0 0}
+.lede{font-size:18px;color:var(--muted);margin:12px 0 0}
+.doc h2{font-size:22px;margin:40px 0 12px;padding-top:20px;border-top:1px solid var(--border);letter-spacing:-.005em}
+.dochead+h2,.dochead+*+h2{border-top:0;padding-top:0}
+.doc h3{font-size:17px;margin:26px 0 8px}
+.doc p,.doc li{max-width:72ch}.doc ul,.doc ol{padding-left:22px}.doc li{margin:5px 0}.doc li::marker{color:var(--muted)}
+.doc strong{font-weight:650}
+.doc code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:1px 5px}
+.doc pre{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto}.doc pre code{border:0;padding:0;background:none}
+.doc img{max-width:100%;border:1px solid var(--border);border-radius:12px}
+.doc blockquote{margin:16px 0;padding:12px 16px;border-left:5px solid var(--accent);background:var(--accent-bg);border-radius:0 10px 10px 0}.doc blockquote p{margin:4px 0}
+.callout{margin:16px 0;padding:12px 16px;border-left:5px solid var(--orange);background:var(--warn-bg);border-radius:0 10px 10px 0;font-size:15px}
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--border);border-radius:12px}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+.doc th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);background:var(--surface-2);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.doc td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}.doc tr:last-child td{border-bottom:0}
+.doc td:first-child{font-weight:600}
+table.kv td:first-child{width:170px;color:var(--muted);font-weight:500}table.kv thead{display:none}
+.label{display:flex;align-items:center;gap:8px;margin:24px 0 6px;font-weight:700;font-size:15px}.label .t{font-size:12px;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:99px;padding:1px 8px}
+.person{border:1px solid var(--border);border-radius:12px;padding:4px 20px 8px;margin:14px 0;background:var(--surface-2)}
+.person h3{display:flex;align-items:center;gap:10px}.person h3 .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;align-items:center;justify-content:center;flex:none}
+.meter{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600}.meter .dots{display:inline-flex;gap:3px}.meter .dots i{width:9px;height:9px;border-radius:50%;background:var(--gray)}.meter .dots i.on{background:var(--accent)}
+.pri{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px}.pri.p0{background:var(--crit-bg);color:var(--crit)}.pri.p1{background:var(--warn-bg);color:var(--warn)}.pri.p2{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.yn{display:inline-flex;gap:7px;align-items:baseline}.yn::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0 0}.key span{display:inline-flex;align-items:center;gap:6px}.key span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px;padding-top:20px;border-top:1px solid var(--border)}
+.pager a{display:block;border:1px solid var(--border);border-radius:12px;padding:12px 16px;text-decoration:none;color:var(--text)}.pager a:hover{border-color:var(--accent)}
+.pager .k{font-size:12px;color:var(--muted)}.pager .v{font-weight:600}.pager .next{text-align:right;grid-column:2}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:10px 0 0}
+.hub a{display:block;border:1px solid var(--border);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--text);background:var(--surface-2)}.hub a:hover{border-color:var(--accent)}
+.hub .k{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}.hub .v{font-weight:700;font-size:17px;margin:3px 0}.hub p{margin:0;color:var(--muted);font-size:14.5px}
+footer{color:var(--muted);font-size:13px;margin-top:28px}
+@media print{.topbar,.side,.toc,.pager{display:none}.shell{display:block;padding:0}.doc{border:0;padding:0}body{background:#fff}}
+</style></head><body>
+<header class="topbar"><a class="brand" href="../index.html">Failure containment<span>A product case study</span></a><span class="grow"></span>
+<nav><a href="../index.html">Overview</a><a href="index.html" class="on">Documents</a><a href="../4_containment_prototype/containment_app.html">Prototype</a></nav></header>
+<div class="shell"><nav class="side" aria-label="Documents"><h4><a href="index.html" style="padding:0;display:inline;color:inherit">All documents</a></h4><h4>Discovery</h4><a href="interview-notes.html" class="">Interview notes</a><a href="interview-guide.html" class="">Interview guide</a><h4>Product</h4><a href="prd.html" class="">PRD</a><a href="competitive-scan.html" class="">Competitive scan</a><h4>Build</h4><a href="prototype.html" class="">Prototype</a><a href="data-model.html" class="on">Data model</a><a href="dashboards.html" class="">Dashboards</a></nav>
+<main class="doc"><div class="dochead"><div class="eyebrow">Build · Data model</div><h1>UAS build traceability tool</h1>
+          <div class="chips"><span class="chip">2 min read</span></div></div><p>A small traceability system for a drone build line, modeled on the objects a manufacturing execution system (MES) tracks: parts, supplier lots, serials, as-built genealogy, work steps, tests and nonconformance reports (NCRs). It answers the questions a quality engineer asks the day something fails in flight.</p>
+<blockquote>
+<p><strong>Status of the data:</strong> <code>data/sample/</code> is <strong>synthetic</strong>. It was written by <code>generate_sample.py</code> so the tool runs end to end. To use real records from our search-and-rescue drone build, fill the CSVs in <code>templates/</code> and point <code>ingest.py</code> at that folder. [TODO, Chris: replace with real build and flight-test records, or keep the sample and say so in the write-up.]</p>
+</blockquote>
+<h2 id="questions-it-answers">Questions it answers</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python trace.py tree SAR-002 --as-of 2026-09-30</code></td>
+<td>What was in this aircraft on a given day?</td>
+</tr>
+<tr>
+<td><code>python trace.py where-used L-MTR-2411</code></td>
+<td>Which aircraft carry parts from this supplier lot right now?</td>
+</tr>
+<tr>
+<td><code>python trace.py impact NCR-001</code></td>
+<td>A part failed. Which other serials from the same lot are flying, how many flights have they flown since, and is this lot worse than the others?</td>
+</tr>
+<tr>
+<td><code>python trace.py bom-check SAR-003</code></td>
+<td>Does the as-built match the design BOM? Is anything installed that an NCR said to scrap or return?</td>
+</tr>
+<tr>
+<td><code>python trace.py history MTR-410-0019</code></td>
+<td>Full life of one part: installs, removals, flights while installed, NCRs.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="run-it">Run it</h2>
+<pre><code class="language-bash">python generate_sample.py      # writes data/sample/*.csv (synthetic)
+python ingest.py               # builds data/build.db
+python trace.py impact NCR-001
+python -m pytest tests         # 7 tests
+</code></pre>
+<p>Python 3.9+ and the standard library only (pytest for the tests).</p>
+<h2 id="what-the-sample-data-shows">What the sample data shows</h2>
+<p>The sample has planted problems so the queries have something to find:</p>
+<ol>
+<li><strong>A bad motor lot.</strong> Lot L-MTR-2411 has 4 NCRs across 8 installed motors. The other lot of the same motor has none. <code>impact NCR-001</code> lists the 7 other motors from that lot, all still flying.</li>
+<li><strong>A disposition that never happened.</strong> NCR-002 and NCR-004 were closed as return-to-vendor, but the motors are still installed. <code>bom-check</code> catches it, and it explains why MTR-410-0019 failed a second time (NCR-006).</li>
+<li><strong>Schema drift in test logs.</strong> Flight logs switched format partway through (renamed columns, MM/DD/YYYY to ISO dates, lowercase to uppercase results, a new duration column). <code>ingest.py</code> maps each known format to one table and refuses unknown ones instead of loading them half-right.</li>
+</ol>
+<h2 id="design-choices">Design choices</h2>
+<ul>
+<li><strong>Genealogy is a table of install events, not a parent column on the part.</strong> A removal sets <code>removed_at</code> instead of deleting the row, so <code>--as-of</code> can rebuild any past configuration. That is what an auditor or a failure investigation needs.</li>
+<li><strong>Unknown log formats fail loudly.</strong> A silent half-load is worse than a failed load, because the metrics look fine while being wrong. (Same lesson as fixing schema drift in a cold chain SQL pipeline at FedEx.)</li>
+<li><strong>Containment is per lot, ranked by exposure.</strong> Flights flown since the NCR opened is the simplest proxy for risk you can get from build data alone.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<p>No user accounts, no e-signatures, no UI, and no ITAR controls; this is a model of the data and the queries, not a product. Lot-level rates on 8 to 9 units are directional only.</p>
+<h2 id="data-templates">Data templates</h2>
+<p><code>templates/</code> has one CSV per table with the header row only. <code>test_log_v2.csv</code> is the current log format; add rows from older formats as <code>test_log_v1.csv</code>.</p><div class="pager"><a href="prototype.html"><div class="k">← Previous</div><div class="v">Prototype</div></a><a class="next" href="dashboards.html"><div class="k">Next →</div><div class="v">Dashboards</div></a></div></main><aside class="toc"><h4>On this page</h4><a href="#questions-it-answers">Questions it answers</a><a href="#run-it">Run it</a><a href="#what-the-sample-data-shows">What the sample data shows</a><a href="#design-choices">Design choices</a><a href="#limits">Limits</a><a href="#data-templates">Data templates</a></aside></div></body></html>

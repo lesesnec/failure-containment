@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD: Containment and verified closure for nonconformances · Failure containment</title><style>
+:root{--red:#d92d20;--orange:#f08c00;--green:#12a05c;--gray:#c4c4bf;color-scheme:light;--bg:#f6f6f4;--surface:#fff;--surface-2:#fafaf9;--text:#191919;--muted:#626262;--border:#e4e4e1;
+--accent:#1f6fd1;--accent-bg:#eaf2fd;--warn:#a6450a;--warn-bg:#fff4e5;--crit:#b42318;--crit-bg:#fef3f2;--ok:#027a48;--ok-bg:#ecfdf3}
+@media (prefers-color-scheme:dark){:root{--red:#f97066;--orange:#f5a35c;--green:#4ed39a;--gray:#5c5c5c;color-scheme:dark;--bg:#121212;--surface:#1c1c1c;--surface-2:#222;--text:#efefef;--muted:#a3a3a3;--border:#323232;
+--accent:#4d9af0;--accent-bg:#16273d;--warn:#f5a35c;--warn-bg:#3a2612;--crit:#f97066;--crit-bg:#3b1715;--ok:#4ed39a;--ok-bg:#10301f}}
+*{box-sizing:border-box}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:12px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;font-size:16px;color:var(--text);text-decoration:none}.brand span{color:var(--muted);font-weight:400;margin-left:8px;font-size:14px}
+.grow{flex:1}.topbar nav{display:flex;gap:18px;font-size:14px}.topbar nav a{text-decoration:none;color:var(--muted)}.topbar nav a.on,.topbar nav a:hover{color:var(--text)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr) 210px;gap:36px;max-width:1320px;margin:0 auto;padding:28px 28px 80px}
+.shell.wide{grid-template-columns:230px minmax(0,1fr)}.shell.wide .toc{display:none}
+@media (max-width:1100px){.shell{grid-template-columns:210px minmax(0,1fr)}.toc{display:none}}
+@media (max-width:760px){.shell{grid-template-columns:1fr}.side{display:none}}
+.side,.toc{position:sticky;top:76px;align-self:start;font-size:14px}
+.side h4,.toc h4{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}.side h4:first-child,.toc h4:first-child{margin-top:4px}
+.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--text);text-decoration:none;margin:1px 0}.side a:hover{background:var(--surface)}
+.side a.on{background:var(--accent-bg);color:var(--accent);font-weight:600}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}.toc a:hover{color:var(--text);border-left-color:var(--accent)}
+.doc{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 52px 48px;min-width:0}
+@media (max-width:760px){.doc{padding:24px 20px}}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.doc h1{font-size:34px;line-height:1.15;margin:6px 0 12px;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.chip{font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:99px;padding:2px 10px}
+.dochead{border-bottom:1px solid var(--border);padding-bottom:22px;margin-bottom:8px}
+.hnote{font-size:14px;color:var(--muted);margin:10px 0 0}
+.lede{font-size:18px;color:var(--muted);margin:12px 0 0}
+.doc h2{font-size:22px;margin:40px 0 12px;padding-top:20px;border-top:1px solid var(--border);letter-spacing:-.005em}
+.dochead+h2,.dochead+*+h2{border-top:0;padding-top:0}
+.doc h3{font-size:17px;margin:26px 0 8px}
+.doc p,.doc li{max-width:72ch}.doc ul,.doc ol{padding-left:22px}.doc li{margin:5px 0}.doc li::marker{color:var(--muted)}
+.doc strong{font-weight:650}
+.doc code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:1px 5px}
+.doc pre{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto}.doc pre code{border:0;padding:0;background:none}
+.doc img{max-width:100%;border:1px solid var(--border);border-radius:12px}
+.doc blockquote{margin:16px 0;padding:12px 16px;border-left:5px solid var(--accent);background:var(--accent-bg);border-radius:0 10px 10px 0}.doc blockquote p{margin:4px 0}
+.callout{margin:16px 0;padding:12px 16px;border-left:5px solid var(--orange);background:var(--warn-bg);border-radius:0 10px 10px 0;font-size:15px}
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--border);border-radius:12px}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+.doc th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted);background:var(--surface-2);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.doc td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}.doc tr:last-child td{border-bottom:0}
+.doc td:first-child{font-weight:600}
+table.kv td:first-child{width:170px;color:var(--muted);font-weight:500}table.kv thead{display:none}
+.label{display:flex;align-items:center;gap:8px;margin:24px 0 6px;font-weight:700;font-size:15px}.label .t{font-size:12px;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:99px;padding:1px 8px}
+.person{border:1px solid var(--border);border-radius:12px;padding:4px 20px 8px;margin:14px 0;background:var(--surface-2)}
+.person h3{display:flex;align-items:center;gap:10px}.person h3 .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;align-items:center;justify-content:center;flex:none}
+.meter{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600}.meter .dots{display:inline-flex;gap:3px}.meter .dots i{width:9px;height:9px;border-radius:50%;background:var(--gray)}.meter .dots i.on{background:var(--accent)}
+.pri{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px}.pri.p0{background:var(--crit-bg);color:var(--crit)}.pri.p1{background:var(--warn-bg);color:var(--warn)}.pri.p2{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.yn{display:inline-flex;gap:7px;align-items:baseline}.yn::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0 0}.key span{display:inline-flex;align-items:center;gap:6px}.key span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px;padding-top:20px;border-top:1px solid var(--border)}
+.pager a{display:block;border:1px solid var(--border);border-radius:12px;padding:12px 16px;text-decoration:none;color:var(--text)}.pager a:hover{border-color:var(--accent)}
+.pager .k{font-size:12px;color:var(--muted)}.pager .v{font-weight:600}.pager .next{text-align:right;grid-column:2}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:10px 0 0}
+.hub a{display:block;border:1px solid var(--border);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--text);background:var(--surface-2)}.hub a:hover{border-color:var(--accent)}
+.hub .k{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}.hub .v{font-weight:700;font-size:17px;margin:3px 0}.hub p{margin:0;color:var(--muted);font-size:14.5px}
+footer{color:var(--muted);font-size:13px;margin-top:28px}
+@media print{.topbar,.side,.toc,.pager{display:none}.shell{display:block;padding:0}.doc{border:0;padding:0}body{background:#fff}}
+</style></head><body>
+<header class="topbar"><a class="brand" href="../index.html">Failure containment<span>A product case study</span></a><span class="grow"></span>
+<nav><a href="../index.html">Overview</a><a href="index.html" class="on">Documents</a><a href="../4_containment_prototype/containment_app.html">Prototype</a></nav></header>
+<div class="shell"><nav class="side" aria-label="Documents"><h4><a href="index.html" style="padding:0;display:inline;color:inherit">All documents</a></h4><h4>Discovery</h4><a href="interview-notes.html" class="">Interview notes</a><a href="interview-guide.html" class="">Interview guide</a><h4>Product</h4><a href="prd.html" class="on">PRD</a><a href="competitive-scan.html" class="">Competitive scan</a><h4>Build</h4><a href="prototype.html" class="">Prototype</a><a href="data-model.html" class="">Data model</a><a href="dashboards.html" class="">Dashboards</a></nav>
+<main class="doc"><div class="dochead"><div class="eyebrow">Product · Product requirements</div><h1>PRD: Containment and verified closure for nonconformances</h1>
+          <div class="chips"><span class="chip">Christiane Lesesne</span><span class="chip">December 2026</span><span class="chip">Status: draft for discussion</span><span class="chip">8 min read</span></div><p class="hnote">Concept work for hardware manufacturing software (MES / quality systems)</p></div><div class="tw"><table class="kv"><thead><tr><th></th><th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problem owner</td>
+<td>Quality engineers at hardware companies</td>
+</tr>
+<tr>
+<td>Related</td>
+<td><a href="prototype.html">Working prototype</a> · <a href="interview-notes.html">Discovery notes</a> · <a href="competitive-scan.html">Competitive scan</a> · <a href="data-model.html">Data model</a> · <a href="dashboards.html">Usage funnel</a></td>
+</tr>
+<tr>
+<td>Evidence status</td>
+<td>5 discovery conversations (aerospace, drone, EV, satellite, electronics). Not yet validated with a prototype in front of users.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-problem">1. Problem</h2>
+<p>When a part fails, writing the nonconformance report (NCR) takes minutes. Two things after that are slow and risky:</p>
+<ol>
+<li><strong>Scoping: finding everything connected to the failure.</strong> Which other units share the supplier delivery, revision, config or process step, where they are now, and whether they were actually exposed. All five people I spoke with did this by hand across scattered systems. It took <strong>between most of a shift and several days</strong>.</li>
+<li><strong>Closure: making sure the fix actually happened.</strong> All five had seen a "closed" problem come back. Not because the root cause was wrong, but because the fix was never implemented, the work instruction was never released, the next shift was never told, or nobody checked later builds.</li>
+</ol>
+<blockquote>
+<p>"The difficult part wasn't identifying the failed actuator. It was finding everything connected to it." (quality engineer, aerospace)</p>
+<p>"A problem isn't closed just because someone writes down the root cause. The corrective action needs implementing, someone needs to verify it worked, and we need evidence." (same person)</p>
+</blockquote>
+<p><em>Quotes are paraphrased from my conversation notes. Full notes and synthesis: <a href="interview-notes.html">Interview notes</a>.</em></p>
+<div class="label">Evidence</div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scoping took hours to days (2 days, most of a day, most of a shift, several days, a couple of days)</td>
+<td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>5 of 5</span></td>
+</tr>
+<tr>
+<td>The data existed but was spread across NCR systems, test databases, Jira, spreadsheets, Teams, drawings</td>
+<td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>5 of 5</span></td>
+</tr>
+<tr>
+<td>A "closed" problem came back because the fix wasn't implemented, released or verified</td>
+<td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>5 of 5</span></td>
+</tr>
+<tr>
+<td>Would only trust a tool that shows why each unit is flagged</td>
+<td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>4 of 5</span></td>
+</tr>
+<tr>
+<td>The cause was not the lot (firmware suspected, assembly station, setup problem)</td>
+<td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>3 of 5</span></td>
+</tr>
+<tr>
+<td>Wanted "have we seen this before?" without relying on memory</td>
+<td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span>2 of 5</span></td>
+</tr>
+<tr>
+<td>Rejected anything that adds admin or another alert list</td>
+<td><span class="meter"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span>2 of 5</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>In the <a href="competitive-scan.html">competitive scan</a>, enterprise MES suites offer containment, but none of the tools I looked at leads with showing why a unit is flagged or with verifying the fix on later builds.</p>
+<h2 id="2-principles-from-discovery">2. Principles from discovery</h2>
+<ol>
+<li><strong>Show the working.</strong> Every flagged unit says why it was flagged. Suggestions show their reasoning, and a person makes the decision. ("I need to be able to defend that decision." "We have to retain engineering authority.")</li>
+<li><strong>No extra admin.</strong> Use the build records the system already has. Nothing asks people to enter the same information twice. ("If it creates more admin, people won't use it.")</li>
+<li><strong>Not another alert list.</strong> The work lives on the NCR and lands in existing task queues. Notifications go only to people who own a task.</li>
+<li><strong>False alarms cost money.</strong> Rank and explain instead of flagging everything.</li>
+</ol>
+<h2 id="3-users">3. Users</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>User</th>
+<th>Need</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Quality engineer (primary)</strong></td>
+<td>Scope a failure in hours and defend the decision</td>
+<td>Cross-references NCR system, test data, build records and supplier records by hand</td>
+</tr>
+<tr>
+<td>Manufacturing / production engineer</td>
+<td>Know what's in production, in finished assemblies and shipped; keep the line moving</td>
+<td>Reconciles production, supplier and serial records (EV: most of a shift)</td>
+</tr>
+<tr>
+<td>Test engineer / technician</td>
+<td>Know immediately when a failure on one unit affects another; build to the current instruction</td>
+<td>Relies on someone remembering; old instructions get used</td>
+</tr>
+<tr>
+<td>Operations lead</td>
+<td>Close the handover between engineering, quality and production</td>
+<td>Information spread across people and systems</td>
+</tr>
+<tr>
+<td>Auditor / customer</td>
+<td>See what was contained, why, and proof the fix worked</td>
+<td>Reconstructs it from notes</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-goals-and-non-goals">4. Goals and non-goals</h2>
+<p><strong>Goals</strong>
+1. Cut the time from NCR opened to containment decision from days to hours.
+2. An NCR closes only when the fix is implemented and verified, with evidence.
+3. Every containment and closure decision is explainable and auditable.</p>
+<p><strong>Non-goals for v1</strong>
+- Automated root cause analysis
+- Holding parts automatically without a person approving
+- Notifying suppliers
+- Pooling data across customers</p>
+<h2 id="5-user-stories">5. User stories</h2>
+<p><strong>Scoping</strong>
+1. As a quality engineer, when I attach a failed serial to an NCR, I see every unit that shares its lot, where each one is now, and how much it has been used since the failure, so I can decide what to contain.
+2. As a quality engineer, I see <strong>why</strong> each unit is on the list (shared lot and delivery date, install date, usage since the failure), so I can defend the decision.
+3. As a quality engineer, I see whether one lot, config or process explains all failures of this kind, and the list switches to that scope, so I don't pull good parts for a firmware problem.
+4. As a test engineer, I see past NCRs with the same failure mode or part, so I don't rely on someone remembering.
+5. As a quality engineer, I create inspect or hold tasks in one step, or record "no action" with a reason.</p>
+<p><strong>Closure</strong>
+6. As a quality lead, I cannot close an NCR while its scrap or return-to-vendor part is still installed.
+7. As a quality lead, I cannot close an NCR whose corrective action has no owner, no evidence of implementation (for example a released instruction revision), or not enough passing builds or tests since the fix, unless I override with a reason.
+8. As an operations lead, if the same failure comes back on the same part after closure, the old NCR is flagged as "recurred" so we learn the fix didn't hold.
+9. As an auditor, I see for any NCR what was checked, what was decided, by whom, with what evidence.</p>
+<h2 id="6-requirements">6. Requirements</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Priority</th>
+<th>Requirement</th>
+<th>Acceptance criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td><span class="pri p0">P0</span></td>
+<td>At-risk list</td>
+<td>For an NCR with a failed serial that has a lot: every other serial from the lot, where it is now (unit, stock, and later in production / shipped), and usage since the NCR opened, counted only while installed. Under 2 s for lots up to 500 serials.</td>
+</tr>
+<tr>
+<td>R2</td>
+<td><span class="pri p0">P0</span></td>
+<td><strong>Why flagged</strong></td>
+<td>Every row states the shared factor and its evidence (lot and received date, install date and parent unit, usage since failure). Every suggestion states its reasoning.</td>
+</tr>
+<tr>
+<td>R3</td>
+<td><span class="pri p0">P0</span></td>
+<td><strong>Verified closure</strong></td>
+<td>Close is blocked until: (a) scrap or RTV parts are no longer installed; (b) the corrective action has an owner and evidence of implementation (released instruction revision or note); (c) at least N passing tests or builds of the affected units or process after the fix (N per customer, default 2). Override needs a reason and is logged.</td>
+</tr>
+<tr>
+<td>R4</td>
+<td><span class="pri p0">P0</span></td>
+<td>Record the containment decision</td>
+<td>Each NCR records tasks created, no action (with reason), or not applicable. The timestamp is the north-star end point.</td>
+</tr>
+<tr>
+<td>R5</td>
+<td><span class="pri p1">P1</span></td>
+<td>Common-factor check</td>
+<td>For all NCRs with the same failure mode, show whether one lot or one config explains them and default the scope to it. Later: process step and assembly station.</td>
+</tr>
+<tr>
+<td>R6</td>
+<td><span class="pri p1">P1</span></td>
+<td>Seen before</td>
+<td>Past NCRs with the same failure mode or part across builds, with their root cause and whether the fix held.</td>
+</tr>
+<tr>
+<td>R7</td>
+<td><span class="pri p1">P1</span></td>
+<td>Recurrence flag</td>
+<td>If the same failure mode recurs on the same part or lot after an NCR closed, flag the closed NCR as "recurred" and link the new one.</td>
+</tr>
+<tr>
+<td>R8</td>
+<td><span class="pri p1">P1</span></td>
+<td>Tasks</td>
+<td>Inspect, hold and swap tasks land in existing work queues, linked to the NCR. Held serials show as held everywhere.</td>
+</tr>
+<tr>
+<td>R9</td>
+<td><span class="pri p1">P1</span></td>
+<td>Lot comparison</td>
+<td>NCRs per installed unit for this lot vs. other lots of the part, with small-sample labels.</td>
+</tr>
+<tr>
+<td>R10</td>
+<td><span class="pri p1">P1</span></td>
+<td>Incomplete-record warning</td>
+<td>If units in the lot have no serial or install record, say how many.</td>
+</tr>
+<tr>
+<td>R11</td>
+<td><span class="pri p1">P1</span></td>
+<td>Customer-defined usage and status</td>
+<td>Admin chooses the usage measure (flights, cycles, hours) and the statuses that count (in production, finished assembly, shipped).</td>
+</tr>
+<tr>
+<td>R12</td>
+<td><span class="pri p2">P2</span></td>
+<td>AI draft</td>
+<td>An AI assistant drafts the containment list and closure evidence; a person approves.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-design">7. Design</h2>
+<p>The <a href="prototype.html">working prototype</a> implements R1 to R10 on the drone build data. Everything sits on the NCR page: the containment panel beside it, and the closure checklist next to the Close button, because that is where the mistake happens.</p>
+<h2 id="8-success-metrics">8. Success metrics</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Metric</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>North star</td>
+<td>Median hours from NCR opened to containment decision</td>
+<td>Discovery baseline is roughly one to several working days. Target: same working day.</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>Recurred NCRs (same failure on same part or lot within 90 days of closure)</td>
+<td>Down 50% from baseline</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>Closures with all verification evidence present, without override</td>
+<td>Over 80%</td>
+</tr>
+<tr>
+<td>Adoption</td>
+<td>Share of eligible NCRs where the panel is opened; share with a recorded decision</td>
+<td>Set after 4 weeks</td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>Held units released with no defect found (false holds)</td>
+<td>Under 30%; above that, ranking or scope is wrong</td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>Median NCR open-to-close time</td>
+<td>Up no more than 20% (verified closure will add some time; that's the point, within limits)</td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>Closure override rate</td>
+<td>Over 20% means the rule doesn't fit how people work; review</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Events logged</strong> (the prototype logs these and exports them in the <a href="dashboards.html">usage funnel</a>'s CSV format): <code>ncr_viewed</code>, <code>containment_panel_viewed</code>, <code>containment_scope_changed</code>, <code>containment_task_created</code>, <code>containment_no_action</code>, <code>corrective_action_recorded</code>, <code>verification_test_recorded</code>, <code>close_blocked</code>, <code>close_override</code>, <code>ncr_closed</code>.</p>
+<h2 id="9-rollout">9. Rollout</h2>
+<ol>
+<li><strong>Verified closure first</strong> (R3, R7). All five conversations raised it, it needs the least new data, and it starts logging closure evidence.</li>
+<li><strong>At-risk list with "why flagged" behind a flag</strong> (R1, R2, R4, R5, R10) for 2 or 3 design-partner customers with good as-built records.</li>
+<li><strong>Read the funnel after 4 weeks.</strong> If people view the panel but don't act, the list is too long or not trusted: fix ranking and evidence before adding more.</li>
+<li><strong>General availability</strong>, then R6, R11, R12.</li>
+</ol>
+<h2 id="10-risks">10. Risks</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Incomplete as-built data makes the list wrong</td>
+<td>R10 says what's missing; pilot with customers who have good data</td>
+</tr>
+<tr>
+<td>Verified closure feels like extra admin</td>
+<td>Fill evidence automatically from existing records (instruction revisions, later test results); typed evidence is the fallback, not the default</td>
+</tr>
+<tr>
+<td>Long lists that nobody acts on</td>
+<td>Rank by exposure, show why, allow "no action" with reason</td>
+</tr>
+<tr>
+<td>False holds stop production</td>
+<td>Guardrail metric; suggestions need approval</td>
+</tr>
+<tr>
+<td>Existing tools already do part of this</td>
+<td>Integrate with the MES or QMS a team already uses instead of replacing it; lead with verified closure and evidence, where the scan found gaps</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="11-open-questions">11. Open questions</h2>
+<ol>
+<li>What share of NCRs involve a purchased part with a lot number, versus a process or config cause?</li>
+<li>How do customers record corrective action implementation today, and can the system fill the evidence from instruction revisions automatically?</li>
+<li>What N (passing builds or tests) do customers accept as "verified"? Answers ranged from "a few later builds" to "several production runs".</li>
+<li>Who is allowed to place a hold, and does that differ by customer?</li>
+</ol><div class="pager"><a href="interview-guide.html"><div class="k">← Previous</div><div class="v">Interview guide</div></a><a class="next" href="competitive-scan.html"><div class="k">Next →</div><div class="v">Competitive scan</div></a></div></main><aside class="toc"><h4>On this page</h4><a href="#1-problem">1. Problem</a><a href="#2-principles-from-discovery">2. Principles from discovery</a><a href="#3-users">3. Users</a><a href="#4-goals-and-non-goals">4. Goals and non-goals</a><a href="#5-user-stories">5. User stories</a><a href="#6-requirements">6. Requirements</a><a href="#7-design">7. Design</a><a href="#8-success-metrics">8. Success metrics</a><a href="#9-rollout">9. Rollout</a><a href="#10-risks">10. Risks</a><a href="#11-open-questions">11. Open questions</a></aside></div></body></html>

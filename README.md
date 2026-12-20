@@ -15,6 +15,8 @@ And one condition for trust: 4 of 5 said they would ignore a tool that lists at-
 
 ## What I built
 
+Every document is also published as a styled page in [`docs/`](docs/index.html) (built from the Markdown with `python docs/build_docs.py`).
+
 | | |
 |---|---|
 | [**Working prototype**](4_containment_prototype/README.md) | Pick any NCR. A common-factor check decides whether a supplier lot or a config version explains the failures and scopes containment to match. A ranked at-risk list says why each unit is flagged; "seen before" links earlier failures; verified closure won't let an NCR close until the fix is implemented and re-tested; recurrences are flagged. Every action logs product events. |
