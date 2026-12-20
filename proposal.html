@@ -63,6 +63,14 @@ blockquote span{display:block;font-style:normal;font-size:12.5px;color:var(--mut
 .shot img{width:100%;max-height:330px;object-fit:cover;object-position:top;border:1px solid var(--border);border-radius:10px}
 .shot figcaption{font-size:13px;color:var(--muted);line-height:1.4}
 .foot a{color:var(--accent)}
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+.goals>div{border:1px solid var(--border);border-top:5px solid var(--c);border-radius:12px;background:var(--surface-2);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.gn{font-size:19px;font-weight:700;line-height:1.25;display:flex;gap:10px;align-items:flex-start}
+.gn i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-size:14px;display:inline-flex;align-items:center;justify-content:center;margin-top:-1px}
+.gm{font-size:14px;color:var(--muted);line-height:1.35}
+.gr{background:var(--page);border:1px solid var(--border);border-radius:10px;padding:10px 12px}.gr b.g{color:var(--green)}.gr b{display:block;font-size:22px;margin-top:4px;color:var(--text)}
+.tv{display:flex;align-items:center;gap:10px;background:var(--page);border:1px solid var(--border);border-radius:10px;padding:12px}
+.tv span{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.tv b{font-size:21px;line-height:1.2}.tv b.g{color:var(--green)}.tv .ar{font-size:22px;color:var(--muted)}
 .measure{padding-bottom:52px}.measure h2{font-size:26px;line-height:1.25;margin:6px 0 16px;letter-spacing:-.01em;max-width:1000px}
 .ns{border:1px solid var(--border);border-left:6px solid var(--accent);border-radius:0 12px 12px 0;background:var(--accent-bg);padding:14px 20px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 24px;margin:0 0 16px}
 .ns .nk{grid-column:1/-1;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
@@ -138,13 +146,25 @@ blockquote span{display:block;font-style:normal;font-size:12.5px;color:var(--mut
 
 <section class="page measure" aria-label="Page 6: measuring success">
   <div class="eyebrow">Measuring success</div>
-  <h2>Success means faster decisions and fewer failures that come back, without slowing the line.</h2>
-  <div class="ns">
-    <div class="nk">North-star metric</div>
-    <div class="nm">Time from a failure report to a containment decision</div>
-    <div class="nv"><div><span>Today</span><b>Hours to days</b></div><div class="ar">→</div><div><span>Target</span><b class="g">Same working day</b></div></div>
+  <h2>Success means three things: faster decisions, fewer returning failures, and no compromising of line production.</h2>
+  <div class="goals">
+    <div style="--c:var(--accent)">
+      <div class="gn"><i>1</i>Faster decisions</div>
+      <div class="gm">Time from a failure report to a containment decision</div>
+      <div class="gr"><div class="gm">Today</div><b>Average 3.4 days</b></div>
+      <div class="gr"><div class="gm">Target</div><b class="g">Less than 3 hours</b></div>
+    </div>
+    <div style="--c:var(--red)">
+      <div class="gn"><i>2</i>Fewer returning failures</div>
+      <div class="gr"><div class="gm">Failures that come back within 90 days of closing</div><b>Down 50%</b></div>
+      <div class="gr"><div class="gm">Reports closed with full proof, no override</div><b>Over 80%</b></div>
+    </div>
+    <div style="--c:var(--orange)">
+      <div class="gn"><i>3</i>No compromising of line production</div>
+      <div class="gr"><div class="gm">Held units that turn out to have nothing wrong</div><b>Under 30%</b></div>
+      <div class="gr"><div class="gm">Total time to close a report</div><b>Up no more than 20%</b></div>
+    </div>
   </div>
-  <table class="tbl big met"><thead><tr><th>Type</th><th>Metric</th><th>Target</th></tr></thead><tbody><tr><td class="ty"><span class="stp" style="--c:var(--green)">Outcome</span></td><td>Failures that come back within 90 days of closing</td><td class="tg">Down 50%</td></tr><tr><td class="ty"><span class="stp" style="--c:var(--green)">Outcome</span></td><td>Reports closed with full proof, no override</td><td class="tg">Over 80%</td></tr><tr><td class="ty"><span class="stp" style="--c:var(--orange)">Guardrail</span></td><td>Held units that turn out to have nothing wrong</td><td class="tg">Under 30%</td></tr><tr><td class="ty"><span class="stp" style="--c:var(--orange)">Guardrail</span></td><td>Total time to close a report</td><td class="tg">Up no more than 20%</td></tr></tbody></table>
   <div class="foot">Every action in the prototype already logs the events needed to measure these.</div>
   <div class="pn">6</div>
 </section>
