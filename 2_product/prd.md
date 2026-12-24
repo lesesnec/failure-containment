@@ -61,12 +61,12 @@ When a part fails, writing the nonconformance report (NCR) takes minutes. Two th
 
 | Type | Metric | Target |
 |---|---|---|
-| North star | Median hours from NCR opened to containment decision | Same working day (baseline: one to several days) |
-| Outcome | NCRs that recur within 90 days of closure | Down 50% |
-| Outcome | Closures with full evidence, no override | Over 80% |
-| Guardrail | Held units released with no defect found | Under 30% |
-| Guardrail | Median NCR open-to-close time | Up no more than 20% |
-| Guardrail | Closure override rate | Under 20% |
+| North star | Median hours from NCR opened to containment decision | Under 3 hours (baseline: about 2 days, estimated from five interviews) |
+| Outcome | NCRs that recur within 90 days of closure | Down 70% |
+| Outcome | Closures with full evidence, no override | Over 90% |
+| Guardrail | Held units released with no defect found | Under 10% |
+| Guardrail | Median NCR open-to-close time | No increase |
+| Guardrail | Closure override rate | Under 10% |
 
 ## 7. Rollout
 
