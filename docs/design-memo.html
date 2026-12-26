@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Containment: design memo</title>
+<style>
+@page{size:letter;margin:0}
+:root{--red:#d92d20;--orange:#f08c00;--green:#12a05c;--accent:#1f6fd1;--accent-bg:#eaf2fd;--text:#191919;--muted:#5f5f5f;--border:#e4e4e1;--s2:#f7f7f5}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e9e6}
+body{font:11px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--text)}
+.sheet{width:8.5in;height:11in;margin:0 auto;background:#fff;padding:.5in .6in .45in;display:flex;flex-direction:column;gap:16px;position:relative}
+@media print{html,body{background:#fff}.sheet{margin:0}}
+header{border-bottom:2px solid var(--text);padding-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end}
+.eb{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:30px;line-height:1.1;margin:4px 0 4px;letter-spacing:-.02em}
+.sub{font-size:12px;color:var(--muted);max-width:4.6in}
+.meta{text-align:right;font-size:9.5px;color:var(--muted);line-height:1.6}
+.meta b{color:var(--text)}
+h2{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;display:flex;align-items:center;gap:8px}
+h2::after{content:"";flex:1;height:1px;background:var(--border)}
+p{margin:0}
+.prob{display:grid;grid-template-columns:1fr 1.35in 1.35in;gap:12px;align-items:stretch}
+.stat{background:var(--s2);border-radius:8px;padding:8px 10px;border-left:3px solid var(--red)}
+.stat b{display:block;font-size:20px;line-height:1.1;letter-spacing:-.01em}
+.stat span{font-size:8.8px;color:var(--muted);line-height:1.3;display:block;margin-top:2px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.step{border:1px solid var(--border);border-top:3px solid var(--c);border-radius:8px;padding:8px 10px}
+.step .k{font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.step .q{font-weight:700;font-size:11px;margin:2px 0 3px}
+.auto{margin:0;background:var(--accent-bg);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1.55in 1fr;gap:14px;align-items:center}
+.gate{background:#fff;border-radius:8px;padding:8px 10px;text-align:center;border:1px solid #cfe0f7}
+.gate b{display:block;font-size:11.5px}
+.gate span{font-size:8.8px;color:var(--muted)}
+.auto ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.auto li{position:relative;padding-left:14px}
+.auto li::before{content:"";position:absolute;left:0;top:4px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tr{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.tr b{display:block}
+table{width:100%;border-collapse:collapse}
+td{padding:4px 0;border-bottom:1px solid var(--border);vertical-align:top}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:8px}
+tr:last-child td{border-bottom:0}
+.ro{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;counter-reset:r}
+.ro div{counter-increment:r;padding-top:6px;border-top:2px solid var(--accent)}
+.ro div::before{content:counter(r);font-weight:700;color:var(--accent);margin-right:5px}
+.ro b{font-size:10.2px}
+.ro span{display:block;color:var(--muted);font-size:9px;margin-top:1px}
+.muted{color:var(--muted)}
+footer{margin-top:auto;border-top:1px solid var(--border);padding-top:7px;font-size:8.8px;color:var(--muted);display:flex;justify-content:space-between;gap:12px}
+footer a{white-space:nowrap;color:var(--accent);text-decoration:none}
+</style></head><body><div class="sheet">
+<header>
+  <div><div class="eb">Design memo</div><h1>Containment</h1><div class="sub">When a part fails, find every unit at risk, act on it automatically once a person approves, and don't let the problem close until the fix is proven.</div></div>
+  <div class="meta"><b>Christiane Lesesne</b><br>December 2026<br>Manufacturing software · Quality</div>
+</header>
+
+<section><h2>Problem</h2>
+<div class="prob">
+  <p>Writing a failure report takes minutes. What follows is slow and manual. Engineers search by hand for every other unit that shares the failed part's batch, config or process step, and where each one is now. Then the fix often doesn't stick: it's marked complete, but instructions aren't updated, the next shift isn't told, or nobody checks later builds.</p>
+  <div class="stat"><b>~2 days</b><span>to scope one failure today (my estimate from five interviews)</span></div>
+  <div class="stat"><b>5 of 5</b><span>interviewees had seen a "closed" problem come back</span></div>
+</div></section>
+
+<section><h2>Design: three questions on the failure report</h2>
+<div class="steps">
+  <div class="step" style="--c:var(--accent)"><div class="k">1 · Cause</div><div class="q">What caused this?</div>Compares failure rates by supplier batch and software config, and scopes to whichever explains the failures.</div>
+  <div class="step" style="--c:var(--orange)"><div class="k">2 · Risk</div><div class="q">What else is at risk?</div>Lists every unit sharing the cause, where it is installed, usage since the failure, and why it was flagged.</div>
+  <div class="step" style="--c:var(--green)"><div class="k">3 · Proof</div><div class="q">Is it really fixed?</div>Can't close until the fix has an owner, evidence and 2 passing re-tests. Overrides need a logged reason.</div>
+</div></section>
+
+<section><h2>Automated once approved</h2>
+<div class="auto">
+  <div class="gate"><b>A person approves</b><span>the at-risk list and every hold, once</span></div>
+  <ul>
+    <li>Hold and inspect tasks go straight into the right work queues, linked to the report</li>
+    <li>Owners are notified; nobody chases by email</li>
+    <li>Re-tests are scheduled on the next builds and results attached</li>
+    <li>Evidence is pulled from existing records: released instructions, test results</li>
+    <li>The report closes itself once every proof check passes</li>
+    <li>If the failure returns within 90 days, the report reopens and is flagged</li>
+  </ul>
+</div>
+<p class="muted" style="font-size:9.5px;margin-top:5px">Built in the prototype: task creation and the recurrence flag. Planned: notifications, re-test scheduling, evidence pulling and automatic closing.</p></section>
+
+<div class="two">
+<section><h2>Principles and trade-offs</h2>
+<ul class="tr">
+  <li><b>Automate the work, not the judgment.</b> The system does every step after approval; a person still decides scope and holds, because false holds stop the line.</li>
+  <li><b>Show the working.</b> 4 of 5 interviewees would only trust a tool that explains each flag.</li>
+  <li><b>Look beyond the batch.</b> 3 of 5 traced their cause to firmware, a station or setup.</li>
+  <li><b>No extra admin.</b> Built only from records the system already has, on the report itself.</li>
+</ul></section>
+<section><h2>Proposed targets</h2>
+<table>
+  <tr><td>Time from failure report to containment decision</td><td>&lt; 3 hours</td></tr>
+  <tr><td>Failures that return within 90 days of closing</td><td>−70%</td></tr>
+  <tr><td>Reports closed with full proof, no override</td><td>&gt; 90%</td></tr>
+  <tr><td>Held units found to have nothing wrong</td><td>&lt; 10%</td></tr>
+  <tr><td>Total time to close a report</td><td>No increase</td></tr>
+</table></section>
+</div>
+
+<section><h2>Rollout</h2>
+<div class="ro">
+  <div><b>Proof before closing</b><span>Raised by all five; needs the least new data</span></div>
+  <div><b>At-risk list + automation</b><span>2 or 3 pilot customers with complete build records</span></div>
+  <div><b>Review after 4 weeks</b><span>If lists are viewed but not acted on, fix ranking first</span></div>
+  <div><b>Release to all</b><span>Then past-failure lookup and custom usage measures</span></div>
+</div></section>
+
+<footer><span>The prototype has been tried with users on synthetic data. Targets are proposed. Interview findings paraphrased from my notes.</span><a href="https://github.com/lesesnec/failure-containment">github.com/lesesnec/failure-containment</a></footer>
+</div></body></html>

@@ -1,6 +1,6 @@
 # Containment: from a failed part to a safe fleet in hours, not days
 
-A product case study for hardware manufacturing software (MES and quality tools), by Christiane Lesesne. **[One-page overview](https://lesesnec.github.io/failure-containment/)** · [Working prototype](4_containment_prototype/containment_app.html) · [PRD](2_product/prd.md)
+A product case study for hardware manufacturing software (MES and quality tools), by Christiane Lesesne. **[One-page overview](https://lesesnec.github.io/failure-containment/)** · [Design memo (PDF)](Containment_design_memo.pdf) · [Working prototype](4_containment_prototype/containment_app.html) · [PRD](2_product/prd.md)
 
 > Concept work. All build, test and usage data in this repo is synthetic and labeled as such.
 
