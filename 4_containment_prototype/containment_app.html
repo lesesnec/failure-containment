@@ -132,6 +132,8 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;color:var(--mut
 .drawer .x{position:absolute;top:14px;right:14px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
 .peekbtn{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600;font-size:13px;text-align:left;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 35%,transparent);text-underline-offset:3px}
 .tl .track.click{cursor:pointer}.tl .track.click:hover .seg{filter:brightness(1.1);outline:2px solid var(--accent);outline-offset:1px}
+.ev{margin-top:6px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.evpack{margin-top:12px;border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--surface-2,transparent)}.evpack .h{font-weight:700;font-size:14px}.evpack ul{margin:6px 0 0;padding-left:20px;font-size:13.5px}
 .closebox{margin-top:16px;border:1px solid var(--border);border-left:6px solid var(--c);border-radius:12px;padding:12px 16px}
 .closebox .h{font-weight:700;font-size:15px}.closebox ul{margin:6px 0 4px;padding-left:20px}.closebox li{margin:2px 0}
 </style></head><body>
@@ -158,7 +160,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // ---------- state ----------
-const blank = () => ({removed: {}, tasks: [], decisions: {}, dispositions: {}, closed: {}, actions: {}, retests: [], events: []});
+const blank = () => ({removed: {}, tasks: [], decisions: {}, dispositions: {}, closed: {}, actions: {}, retests: [], scheduled: [], events: []});
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = blank(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -233,6 +235,45 @@ function verification(n) {
     verify: {ok: passes >= NEED_PASSES, text: a ? `${passes} of ${NEED_PASSES} re-tests passed on ${unit || "the affected unit"} since the fix.` : `Re-tests count once the fix is saved above.`},
     unit,
   };
+}
+
+// ---------- automation after approval ----------
+const nowTs = () => new Date().toISOString().slice(0, 16);
+// Evidence pulled from existing records, per check, with where it came from.
+function evidence(n) {
+  const out = {disposition: [], action: [], verify: []};
+  const d = disposition(n), dlog = S.events.filter(e => e.ncr_id === n.ncr_id && e.event === "disposition_set").pop();
+  if (d) out.disposition.push(`Disposition record: “${DISP[d] || d}”${dlog ? `, set ${fmtDate(dlog.ts.slice(0, 10))}` : ""}`);
+  const rem = S.tasks.find(t => t.ncr === n.ncr_id && t.kind === "Remove");
+  if (rem) out.disposition.push(`Install record: ${n.serial} removed ${fmtDate(rem.created)}, no longer installed anywhere`);
+  const held = S.tasks.filter(t => t.ncr === n.ncr_id && t.kind !== "Remove");
+  if (held.length) out.action.push(`Containment tasks: ${held.length} ${held.length === 1 ? "unit" : "units"} on hold or inspected`);
+  const a = S.actions[n.ncr_id];
+  if (a) out.action.push(`Fix record: ${a.owner}, ${a.evidence}`);
+  for (const t of S.retests.filter(t => t.ncr === n.ncr_id && t.result === "pass")) out.verify.push(`Test record ${t.test_id || ""}: ${t.unit} passed ${fmtDate(t.ts.slice(0, 10))}${t.simulated ? " (simulated)" : ""}`.replace("  ", " "));
+  return out;
+}
+// When the fix is saved, schedule the re-tests on the unit's next runs.
+function scheduleRetests(n) {
+  const u = unitUnderTest(n) || n.serial, have = S.scheduled.filter(x => x.ncr === n.ncr_id).length;
+  for (let i = have; i < NEED_PASSES; i++) S.scheduled.push({ncr: n.ncr_id, unit: u, n: i + 1, status: "scheduled", ts: nowTs()});
+  log("retest_scheduled", n.ncr_id, `${NEED_PASSES - have} on ${u}`);
+}
+// A scheduled test comes in: its result is attached to the report automatically.
+function runNextTest(n) {
+  const t = S.scheduled.find(x => x.ncr === n.ncr_id && x.status === "scheduled"); if (!t) return;
+  t.status = "passed"; t.done = nowTs();
+  S.retests.push({ncr: n.ncr_id, unit: t.unit, result: "pass", ts: t.done, test_id: `RT-${n.ncr_id.slice(4)}-${t.n}`, simulated: true});
+  log("verification_test_recorded", n.ncr_id, `${t.unit}: pass (auto-attached)`);
+}
+// Once every proof check passes, the report closes itself.
+function autoClose(n) {
+  if (isClosed(n)) return;
+  const v = verification(n);
+  if (v.disposition.ok && v.action.ok && v.verify.ok) {
+    S.closed[n.ncr_id] = {ts: nowTs(), override: "", auto: true};
+    log("ncr_auto_closed", n.ncr_id);
+  }
 }
 
 // Common-factor analysis: for all NCRs with this failure mode, is one lot or one config behind all of them?
@@ -514,6 +555,11 @@ function step2(n) {
       <div class="sub">${s.lot === c.lot ? "This batch" : "Other batch"} · ${esc(s.lot)}</div><b>${s.ncrs}</b> failures in <b>${s.installed}</b> installed parts<div class="sub">${s.installed < 10 ? "small sample" : ""}</div></div>`).join("")}</div></details>` : ""}`;
 }
 
+function evPack(n) {
+  const e = evidence(n), all = [...e.disposition, ...e.action, ...e.verify];
+  return all.length ? `<div class="evpack"><div class="h">Evidence pack, pulled from records</div><ul>${all.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+}
+const evLines = xs => xs.length ? `<div class="ev">${xs.map(x => `<div>↳ ${esc(x)}</div>`).join("")}</div>` : "";
 function step3(n) {
   const v = verification(n), closed = isClosed(n), disp = disposition(n), rec = recurrences(n);
   if (closed) {
@@ -522,11 +568,13 @@ function step3(n) {
     return `${qhead(3, "Is it really fixed?", rec.length ? "red" : held ? "green" : "orange", rec.length ? "No: it came back after closing" : held ? "Yes: closed with full proof" : "Unproven: closed without full proof",
       rec.length ? `The same failure appeared again on ${rec.map(r => `${esc(r.ncr_id)} (${esc(r.serial)}, ${esc(fmtDate(r.opened))})`).join(", ")}.` : "")}
       ${unexecuted(n) ? `<div class="callout warn">▲ ${esc(n.serial)} was marked “${esc(DISP[disp] || disp)}” but is still installed in ${esc(whereNow(n.serial))}.</div>` : ""}
-      ${!rec0 ? `<div class="callout warn">This report was closed before proof was required: no record of who fixed it or whether it was re-tested.</div>` : ov ? `<div class="callout warn">Closed without full proof. Reason given: “${esc(ov)}”</div>` : `<div class="callout ok">✓ Closed with full proof: part handled, fix recorded, and re-tested.</div>`}
+      ${!rec0 ? `<div class="callout warn">This report was closed before proof was required: no record of who fixed it or whether it was re-tested.</div>` : ov ? `<div class="callout warn">Closed without full proof. Reason given: “${esc(ov)}”</div>` : `<div class="callout ok">✓ ${rec0.auto ? "Closed automatically the moment every proof check passed" : "Closed with full proof"}: part handled, fix recorded, and re-tested.</div>`}
+      ${rec0 && !ov ? evPack(n) : ""}
       ${timeline(n)}
       ${S.actions[n.ncr_id] ? `<p class="sub">Fix: ${esc(S.actions[n.ncr_id].owner)}, ${esc(S.actions[n.ncr_id].evidence)}</p>` : ""}`;
   }
   const passes = S.retests.filter(t => t.ncr === n.ncr_id && t.result === "pass").length;
+  const ev = evidence(n), sched = S.scheduled.filter(t => t.ncr === n.ncr_id);
   const inst = currentInstall(n.serial), removalOpen = S.tasks.some(x => x.serial === n.serial && x.kind === "Remove");
   const allOk = v.disposition.ok && v.action.ok && v.verify.ok;
   const k = [v.disposition.ok, v.action.ok, v.verify.ok].filter(Boolean).length;
@@ -536,21 +584,22 @@ function step3(n) {
     ${timeline(n)}
     <div class="prog" role="img" aria-label="${k} of 3 checks done"><b>${k} of 3 done</b><span class="segs">${[v.disposition.ok, v.action.ok, v.verify.ok].map(o => `<i class="${o ? "ok" : ""}"></i>`).join("")}</span>${allOk ? '<span class="pill ok">Ready to close</span>' : ""}</div>
     <ol class="checks">
-      <li class="${v.disposition.ok ? "ok" : ""}"><div class="mk">${v.disposition.ok ? "✓" : "1"}</div><div><div class="h">The failed part is dealt with</div><div class="sub">${esc(v.disposition.text)}</div>
+      <li class="${v.disposition.ok ? "ok" : ""}"><div class="mk">${v.disposition.ok ? "✓" : "1"}</div><div><div class="h">The failed part is dealt with</div><div class="sub">${esc(v.disposition.text)}</div>${evLines(ev.disposition)}
         <div class="row"><label class="sub" for="disp">Decision:</label><select id="disp"><option value="">Choose…</option>${[["use-as-is", "Keep using it"], ["rework", "Rework it"], ["return-to-vendor", "Return to supplier"], ["scrap", "Scrap it"]].map(([k, l]) => `<option value="${k}" ${k === disp ? "selected" : ""}>${l}</option>`).join("")}</select>
         ${inst && !removalOpen && ["scrap", "return-to-vendor"].includes(disp) ? `<button class="b small" id="remove">Remove it from ${esc(whereNow(n.serial))}</button>` : ""}</div></div></li>
-      <li class="${v.action.ok ? "ok" : ""}"><div class="mk">${v.action.ok ? "✓" : "2"}</div><div><div class="h">Someone owns the fix, with proof it was done</div><div class="sub">${esc(v.action.text)}</div>
+      <li class="${v.action.ok ? "ok" : ""}"><div class="mk">${v.action.ok ? "✓" : "2"}</div><div><div class="h">Someone owns the fix, with proof it was done</div><div class="sub">${esc(v.action.text)}</div>${v.action.ok ? evLines(ev.action.filter(x => !x.startsWith("Fix record"))) : ""}
         ${!v.action.ok ? `<div class="row"><input class="t" id="caowner" placeholder="Owner" style="max-width:140px"><input class="t" id="caev" placeholder="Proof, e.g. work instruction rev C released"><button class="b small" id="caok">Save</button></div>` : ""}</div></li>
       <li class="${v.verify.ok ? "ok" : ""}"><div class="mk">${v.verify.ok ? "✓" : "3"}</div><div><div class="h">The fix passed ${NEED_PASSES} re-tests</div><div class="sub">${esc(v.verify.text)}</div>
         <div class="bar"><i style="width:${Math.min(100, 100 * passes / NEED_PASSES)}%"></i></div>
-        ${v.action.ok && !v.verify.ok ? `<div class="row"><button class="b small" id="retest">Log a passing re-test on ${esc(v.unit)}</button></div>` : ""}</div></li>
+        ${sched.length ? `<div class="ev">${sched.map(t => `<div>${t.status === "passed" ? "✓" : "◷"} Re-test ${t.n} on ${esc(t.unit)}: ${t.status === "passed" ? `passed, result attached automatically` : "scheduled automatically for its next run"}</div>`).join("")}</div>` : ""}
+        ${v.action.ok && !v.verify.ok ? `<div class="row"><button class="b small" id="retest">Run the next scheduled test</button><span class="sub">Simulated: the sample data has no future tests.</span></div>` : ""}</div></li>
     </ol>
     ${overriding ? `<div class="row"><input class="t" id="ovr" placeholder="Why close without full proof? (saved for audit)"><button class="b primary" id="ovrok">Close anyway</button><button class="b" id="ovrx">Cancel</button></div>` : ""}
-    <div class="closebox" style="--c:${C[allOk ? "green" : "orange"]}"><div class="h">${allOk ? "✓ Ready to close" : "To close this report, you still need to:"}</div>
+    <div class="closebox" style="--c:${C[allOk ? "green" : "orange"]}"><div class="h">${allOk ? "✓ Ready to close" : "Closes automatically once these are done:"}</div>
       ${allOk ? `<div class="sub">The part is dealt with, the fix has an owner and proof, and it passed ${NEED_PASSES} re-tests.</div>` : `<ul>${[
         !v.disposition.ok ? (disp ? `Remove ${esc(n.serial)} from ${esc(whereNow(n.serial))} (check 1)` : `Choose what happens to ${esc(n.serial)} (check 1)`) : "",
-        !v.action.ok ? "Enter who owns the fix and the proof, then click Save (check 2)" : "",
-        !v.verify.ok ? `Log ${NEED_PASSES - passes} more passing re-test${NEED_PASSES - passes === 1 ? "" : "s"}${v.action.ok ? "" : " after the fix is saved"} (check 3)` : ""].filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>`}
+        !v.action.ok ? "Enter who owns the fix and what was changed, then click Save (check 2)" : "",
+        !v.verify.ok ? (v.action.ok ? `Wait for ${NEED_PASSES - passes} more scheduled re-test${NEED_PASSES - passes === 1 ? "" : "s"} to pass (check 3)` : "Re-tests are scheduled automatically once the fix is saved (check 3)") : ""].filter(Boolean).map(x => `<li>${x}</li>`).join("")}</ul>`}
       <div class="row"><button class="b primary" id="close" ${allOk ? "" : "disabled"}>Close report</button>
       ${!allOk && !overriding ? `<button class="link" id="override">or close without full proof (you'll give a reason)…</button>` : ""}</div></div>`;
 }
@@ -655,7 +704,7 @@ document.addEventListener("click", e => {
       const n = NCR[current], i = currentInstall(n.serial);
       S.removed[i.install_id] = TODAY;
       S.tasks.push({id: S.tasks.length + 1, ncr: n.ncr_id, serial: n.serial, kind: "Remove", created: TODAY});
-      log("removal_task_created", n.ncr_id, `${n.serial} from ${i.parent_serial}`); save(); render(); break;
+      log("removal_task_created", n.ncr_id, `${n.serial} from ${i.parent_serial}`); autoClose(n); save(); render(); break;
     }
     case "close": closeNcr(""); break;
     case "override": {
@@ -670,13 +719,9 @@ document.addEventListener("click", e => {
       const o = $("caowner").value.trim(), ev = $("caev").value.trim();
       if (!o) { $("caowner").focus(); return; } if (!ev) { $("caev").focus(); return; }
       S.actions[current] = {owner: o, evidence: ev, ts: new Date().toISOString().slice(0, 16)};
-      log("corrective_action_recorded", current, `${o}: ${ev}`); save(); render(); break;
+      log("corrective_action_recorded", current, `${o}: ${ev}`); scheduleRetests(NCR[current]); autoClose(NCR[current]); save(); render(); break;
     }
-    case "retest": {
-      const u = unitUnderTest(NCR[current]);
-      S.retests.push({ncr: current, unit: u, result: "pass", ts: new Date().toISOString().slice(0, 16)});
-      log("verification_test_recorded", current, `${u}: pass`); save(); render(); break;
-    }
+    case "retest": { const n = NCR[current]; if (!S.scheduled.some(x => x.ncr === n.ncr_id)) scheduleRetests(n); runNextTest(n); autoClose(n); save(); render(); break; }
     case "ovrx": overriding = false; render(); break;
     case "ovrok": { const r = $("ovr").value.trim(); if (!r) { $("ovr").focus(); return; } closeNcr(r); break; }
     case "export": {
@@ -690,7 +735,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   if (e.target.id === "scope") { const v = e.target.value; scope = v === "lot" ? {kind: "lot"} : {kind: "config", value: v.slice(7)}; selected.clear(); log("containment_scope_changed", current, v); render(); return; }
-  if (e.target.id === "disp") { S.dispositions[current] = e.target.value; log("disposition_set", current, e.target.value); save(); render(); }
+  if (e.target.id === "disp") { S.dispositions[current] = e.target.value; log("disposition_set", current, e.target.value); autoClose(NCR[current]); save(); render(); }
   else if (e.target.id === "all") { const c = containment(NCR[current]); selected = new Set(e.target.checked ? c.rows.map(r => r.serial) : []); render(); }
   else if (e.target.classList.contains("r")) { e.target.checked ? selected.add(e.target.dataset.s) : selected.delete(e.target.dataset.s); render(); }
 });
